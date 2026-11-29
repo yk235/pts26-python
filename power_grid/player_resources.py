@@ -26,6 +26,7 @@ class PlayerResources:
 
 
     def remove_power_plant(self, ppn: PowerPlantNumber, removed_resources: dict[Resource, int]) -> None | RequestError:
+        # TODO implement putting resources into resource pool
         resources_backup: dict[Resource, int] = self._resources.copy()
 
         k: Resource
