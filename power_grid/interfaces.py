@@ -10,6 +10,9 @@ class InterfaceResourcePoolResourceMarket:
     def get_from_storage_space(self, resources: Sequence[Resource]) -> None:
         assert False
 
+    def put_resources(self, resources: Sequence[Resource]):
+        assert False
+
     def take_resources(self, resources: Sequence[Resource]) -> list[Resource]:
         assert False
 
