@@ -17,11 +17,13 @@ GREEN = PlayerColor.GREEN
 
 class FakePlayerBoard(InterfacePlayerBoardPhases):
     def __init__(self, money: int = 50, best: int | None = None,
-                 capacity: int = 100, supplied: int | RequestError = 0) -> None:
+                 capacity: int = 100, supplied: int | RequestError = 0,
+                 resource_price: int | None = 5) -> None:
         self.money = money
         self.best = best
         self.capacity = capacity
         self.supplied = supplied
+        self.resource_price = resource_price
         self.resources: list[Resource] = []
         self.received: list[int] = []
 
@@ -39,15 +41,22 @@ class FakePlayerBoard(InterfacePlayerBoardPhases):
         self.money -= amount
 
     def receive_money(self, number_of_towns: int) -> None:
+        assert 0 <= number_of_towns <= 20
         self.received.append(number_of_towns)
 
     def buy_resources(self, resources: list[Resource]) -> RequestError | None:
+        if self.resource_price is None:
+            return RequestError("unavailable")
+        price = self.resource_price * len(resources)
+        if self.money < price:
+            return RequestError("not enough money")
         if len(self.resources) + len(resources) > self.capacity:
             return RequestError("full")
+        self.money -= price
         self.resources += resources
         return None
 
-    def use_power_plants(self, ppns: list[PowerPlantNumber],
+    def use_power_plants(self, player: PlayerColor, ppns: list[PowerPlantNumber],
                          resources_to_burn: list[Resource]) -> int | RequestError:
         return self.supplied
 
@@ -144,10 +153,9 @@ class TestDeterminePlayerOrder(TestCase):
 
 class TestBuyingResources(TestCase):
     def setUp(self) -> None:
-        self.red = FakePlayerBoard(money=50, capacity=3)
-        self.blue = FakePlayerBoard(money=5)
-        self.market = FakeResourceMarket(price=10)
-        self.phase = BuyingResources({RED: self.red, BLUE: self.blue}, self.market)
+        self.red = FakePlayerBoard(money=50, capacity=3, resource_price=5)
+        self.blue = FakePlayerBoard(money=4, resource_price=5)
+        self.phase = BuyingResources({RED: self.red, BLUE: self.blue})
         self.phase.startPhase([RED, BLUE])
 
     def test_reverse_order_and_end(self) -> None:
@@ -158,20 +166,18 @@ class TestBuyingResources(TestCase):
         self.assertEqual(self.phase.buyResources(RED, coal), PhaseStatus.PhaseEnds)
         self.assertEqual(self.red.money, 40)
         self.assertEqual(self.red.resources, coal)
-        self.assertEqual(self.market.taken, coal)
         self.assertIsInstance(self.phase.buyResources(RED, []), RequestError)
 
-    def test_errors_do_not_change_anything(self) -> None:
+    def test_errors_do_not_advance_turn(self) -> None:
         self.assertIsInstance(
-            self.phase.buyResources(BLUE, [Resource.OIL]), RequestError)  # money
+            self.phase.buyResources(BLUE, [Resource.OIL]), RequestError)
         self.phase.buyResources(BLUE, [])
         self.assertIsInstance(
-            self.phase.buyResources(RED, 4 * [Resource.OIL]), RequestError)  # capacity
-        self.market.price = None
+            self.phase.buyResources(RED, 4 * [Resource.OIL]), RequestError)
+        self.red.resource_price = None
         self.assertIsInstance(
-            self.phase.buyResources(RED, [Resource.OIL]), RequestError)  # market
-        self.assertEqual((self.red.money, self.blue.money), (50, 5))
-        self.assertEqual(self.market.taken, [])
+            self.phase.buyResources(RED, [Resource.OIL]), RequestError)
+        self.assertEqual((self.red.money, self.blue.money), (50, 4))
         self.assertEqual(json.loads(self.phase.getState())["currentPlayer"], "RED")
 
 
@@ -219,11 +225,16 @@ class TestBureaucracy(TestCase):
         self.assertEqual((self.market.refilled, self.pp_market.prepared), (1, 1))
         self.assertEqual(self.phase.getPoweredTowns(), {RED: 3, BLUE: 0})
 
-    def test_game_ends(self) -> None:
-        self.towns.houses[BLUE] = 21
+    def test_game_ends_and_21_houses_capped_payment(self) -> None:
+        self.red.supplied = 21
+        self.towns.houses[RED] = 21
         self.phase.usePowerPlants(BLUE, [], [])
-        self.assertEqual(self.phase.usePowerPlants(RED, [PowerPlantNumber(3)], []),
-                         PhaseStatus.GameEnds)
+        self.assertEqual(
+            self.phase.usePowerPlants(RED, [PowerPlantNumber(3)], []),
+            PhaseStatus.GameEnds,
+        )
+        self.assertEqual(self.red.received, [20])
+        self.assertEqual(self.phase.getPoweredTowns()[RED], 21)
 
 
 class TestCheckAndBumpStep(TestCase):

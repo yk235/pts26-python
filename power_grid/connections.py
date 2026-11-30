@@ -1,9 +1,10 @@
+from collections.abc import Iterable, Sequence
 import heapq
-from _collections_abc import Sequence
-from typing import Iterable
+
+from power_grid.interfaces import InterfaceConnections
 
 
-class Connections:
+class Connections(InterfaceConnections):
     # assuming every pair is included
     # 2**63 - unreachable value
     _distances: list[tuple[str, str, int]] # TODO: consider default value

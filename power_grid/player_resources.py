@@ -19,15 +19,14 @@ class PlayerResources:
             resources: dict[Resource, int] | None = None
     ) -> None: # for unknown reasons that's the only constructor, which mypy flags for not having type annotation
 
-        if resources is None:
-            self._resources: dict[Resource, int] = {
-                Resource.COAL: 0,
-                Resource.OIL: 0,
-                Resource.GARBAGE: 0,
-                Resource.URANIUM: 0,
-            }
-        else:
-            self._resources = resources.copy()
+        self._resources: dict[Resource, int] = {
+            Resource.COAL: 0,
+            Resource.OIL: 0,
+            Resource.GARBAGE: 0,
+            Resource.URANIUM: 0,
+        }
+        if resources is not None:
+            self._resources.update(resources)
         self._power_plant_manager = power_plant_manager
         self._pool = pool
 
@@ -92,5 +91,7 @@ class PlayerResources:
         to_return: int | RequestError = self._power_plant_manager.use_power_plant(ppns, resources_to_burn)
         if isinstance(to_return, RequestError):
             self._resources = resources_backup
+        else:
+            self._pool.put_resources(resources_to_burn)
 
         return to_return

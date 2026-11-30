@@ -187,3 +187,13 @@ class TestPlayerResources(unittest.TestCase):
         self.assertEqual(self.player_resources.use_power_plant([PowerPlantNumber(2), PowerPlantNumber(3)],
                                                                [Resource.OIL, Resource.GARBAGE]),
                          5)
+
+        self.assertEqual(json.loads(self.player_resources._pool.to_string()), {
+            "coal": 24,
+            "oil": 25,
+            "garbage": 25,
+            "uranium": 12,
+            "storage_space": {
+                "none": 0
+            }
+        })
