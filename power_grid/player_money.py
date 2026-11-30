@@ -2,7 +2,7 @@ from power_grid.simple_types import PlayerColor
 
 class PlayerMoney:
     _color: PlayerColor
-    _currentMoney: int = 50
+    _currentMoney: int
 
     PAYMENT_SUMMARY_CARD: tuple[int, ...] = (10, 22, 33, 44, 54, 64, 73,
                                         82, 90, 98, 105, 112, 118, 124,
@@ -10,6 +10,10 @@ class PlayerMoney:
 
     def __init__(self, color: PlayerColor):
         self._color = color
+        self._currentMoney = 50
+
+    def outstanding_money(self) -> int:
+        return self._currentMoney
 
     def has_enough_money(self, amount: int) -> bool:
         return self._currentMoney >= amount

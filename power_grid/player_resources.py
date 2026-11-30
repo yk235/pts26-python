@@ -44,6 +44,9 @@ class PlayerResources:
         return to_return
 
 
+    def get_resources(self) -> dict[Resource, int]:
+        return self._resources.copy()
+
     def number_of_connectable_cities(self) -> int:
         return self._power_plant_manager.number_of_connectable_cities(self._resources)
 
