@@ -7,10 +7,10 @@ class PowerGridGameAdapter:
     _players: List[PlayerColor]
 
     _RESOURCE_CODES: dict[str, Resource] = {
-        "C": Resource.Coal,
-        "O": Resource.Oil,
-        "G": Resource.Garbage,
-        "U": Resource.Uranium,
+        "C": Resource.COAL,
+        "O": Resource.OIL,
+        "G": Resource.GARBAGE,
+        "U": Resource.URANIUM,
     }
 
     def __init__(self, controller: GameController, players: List[PlayerColor]):
