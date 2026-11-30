@@ -1,3 +1,4 @@
+from typing import Sequence
 from itertools import combinations
 
 from power_grid.simple_types import Resource, PowerPlant, RequestError
@@ -8,8 +9,8 @@ class MaximumNumberOfUsablePowerPlants:
 
     @staticmethod
     def number_of_suppliable_towns(
-        resources: list[Resource],
-        powerplants: list[PowerPlant]
+        resources: Sequence[Resource],
+        powerplants: Sequence[PowerPlant]
     ) -> int:
 
         maximum: int = 0
@@ -23,7 +24,7 @@ class MaximumNumberOfUsablePowerPlants:
                 result: int | RequestError = (
                     UsePowerPlants.number_of_suppliable_towns(
                         resources,
-                        list(selected_plants)
+                        selected_plants
                     )
                 )
 

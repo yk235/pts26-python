@@ -1,3 +1,4 @@
+from typing import Sequence
 from power_grid.simple_types import Resource, PowerPlant
 
 
@@ -9,8 +10,8 @@ class StoreResources:
 
     @staticmethod
     def can_store_resources(
-        resources: list[Resource],
-        powerplants: list[PowerPlant]
+        resources: Sequence[Resource],
+        powerplants: Sequence[PowerPlant]
     ) -> bool:
 
         resource_counts: dict[Resource, int] = {}
