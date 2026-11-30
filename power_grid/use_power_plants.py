@@ -1,3 +1,4 @@
+from typing import Sequence
 from power_grid.simple_types import Resource, PowerPlant, RequestError
 
 
@@ -9,8 +10,8 @@ class UsePowerPlants:
 
     @staticmethod
     def number_of_suppliable_towns(
-        resources: list[Resource],
-        powerplants: list[PowerPlant]
+        resources: Sequence[Resource],
+        powerplants: Sequence[PowerPlant]
     ) -> RequestError | int:
 
         resource_counts: dict[Resource, int] = {}

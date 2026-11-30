@@ -1,3 +1,4 @@
+from typing import Sequence
 from power_grid.simple_types import Resource, PowerPlant, PowerPlantNumber, RequestError
 from power_grid.interfaces import InterfacePlayerPowerPlantsPlayerResources
 from power_grid.store_resources import StoreResources
@@ -97,7 +98,7 @@ class PlayerPowerPlants(InterfacePlayerPowerPlantsPlayerResources):
     def _can_store(
         self,
         resources: dict[Resource, int],
-        plants: list[PowerPlant]
+        plants: Sequence[PowerPlant]
     ) -> bool:
 
         if self._has_negative_resources(resources):
@@ -117,7 +118,7 @@ class PlayerPowerPlants(InterfacePlayerPowerPlantsPlayerResources):
 
     def use_power_plant(
         self,
-        ppns: list[PowerPlantNumber],
+        ppns: Sequence[PowerPlantNumber],
         resources_to_burn: dict[Resource, int]
     ) -> int | RequestError:
 
