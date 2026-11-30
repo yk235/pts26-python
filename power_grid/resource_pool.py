@@ -2,7 +2,7 @@ import json
 from typing import Sequence, Any
 from power_grid.interfaces import InterfaceResourcePoolResourceMarket
 from power_grid.simple_types import Resource
-from power_grid.helpers import resource_list_to_dict
+from power_grid.helpers import resource_list_to_dict, resource_to_string
 
 
 class ResourcePool(InterfaceResourcePoolResourceMarket):
@@ -11,6 +11,8 @@ class ResourcePool(InterfaceResourcePoolResourceMarket):
     _storage_count: int
 
     def __init__(self, pool: Sequence[Resource] | None = None, storage_resource: Resource | None = None, storage_count: int = 0) -> None:
+        if storage_count < 0:
+            raise ValueError
         if pool is None:
             self._pool = {
                 Resource.COAL: 24,
@@ -57,6 +59,7 @@ class ResourcePool(InterfaceResourcePoolResourceMarket):
             "oil": self._pool[Resource.OIL],
             "garbage": self._pool[Resource.GARBAGE],
             "uranium": self._pool[Resource.URANIUM],
-            "storage_space": {self._storage_resource: self._storage_count}
+            "storage_space": {resource_to_string(self._storage_resource): self._storage_count}
         }
         return json.dumps(state)
+

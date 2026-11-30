@@ -25,3 +25,16 @@ def resource_dict_to_list(resource_dict: dict[Resource, int]) -> list[Resource]:
             res.append(k)
 
     return res
+
+def resource_to_string(resource: Resource | None) -> str:
+    match resource:
+        case Resource.COAL:
+            return "coal"
+        case Resource.OIL:
+            return "oil"
+        case Resource.GARBAGE:
+            return "garbage"
+        case Resource.URANIUM:
+            return "uranium"
+        case None:
+            return "none"

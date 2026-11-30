@@ -154,7 +154,7 @@ class TestPlayerResources(unittest.TestCase):
             "garbage": 24,
             "uranium": 12,
             "storage_space": {
-                'null': 0
+                "none": 0
             }
         })
 
