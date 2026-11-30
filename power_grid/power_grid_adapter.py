@@ -3,7 +3,6 @@ from power_grid.simple_types import *
 from power_grid.game_controller import GameController
 
 class PowerGridGameAdapter:
-    """Converts external types (int ids, resource strings) to internal ones."""
     _controller: GameController
     _players: List[PlayerColor]
 
