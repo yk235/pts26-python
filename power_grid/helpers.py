@@ -1,8 +1,8 @@
 from collections.abc import Sequence
-from simple_types import Resource
+from power_grid.simple_types import Resource
 
 # helpers to correct bad args in PlayerResources and PlayerPowerPlants classes
-def resource_list_do_dict(resource_list: Sequence[Resource]) -> dict[Resource, int]:
+def resource_list_to_dict(resource_list: Sequence[Resource]) -> dict[Resource, int]:
     init_dict: dict[Resource, int] = {
         Resource.COAL: 0,
         Resource.OIL: 0,
@@ -20,7 +20,7 @@ def resource_dict_to_list(resource_dict: dict[Resource, int]) -> list[Resource]:
     res = []
     k: Resource
     v: int
-    for k, v in resource_dict.values():
+    for k, v in resource_dict.items():
         for i in range(v):
             res.append(k)
 

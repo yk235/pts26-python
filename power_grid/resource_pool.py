@@ -2,21 +2,26 @@ import json
 from typing import Sequence, Any
 from power_grid.interfaces import InterfaceResourcePoolResourceMarket
 from power_grid.simple_types import Resource
+from power_grid.helpers import resource_list_to_dict
 
 
 class ResourcePool(InterfaceResourcePoolResourceMarket):
     _pool: dict[Resource, int]
-    _storage_resource: Resource
+    _storage_resource: Resource | None
     _storage_count: int
 
-    def __init__(self) -> None:
-        self._pool = {
-            Resource.COAL: 24,
-            Resource.OIL: 24,
-            Resource.GARBAGE: 24,
-            Resource.URANIUM: 12,
-        }
-
+    def __init__(self, pool: Sequence[Resource] | None = None, storage_resource: Resource | None = None, storage_count: int = 0) -> None:
+        if pool is None:
+            self._pool = {
+                Resource.COAL: 24,
+                Resource.OIL: 24,
+                Resource.GARBAGE: 24,
+                Resource.URANIUM: 12,
+            }
+        else:
+            self._pool = resource_list_to_dict(pool)
+        self._storage_count = storage_count
+        self._storage_resource = storage_resource
 
     def can_take_resources_from_storage_space(self, resources: Sequence[Resource]) -> bool:
         res: list[Resource] = list(resources)

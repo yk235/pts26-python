@@ -10,7 +10,7 @@ class InterfaceResourcePoolResourceMarket:
     def get_from_storage_space(self, resources: Sequence[Resource]) -> None:
         assert False
 
-    def put_resources(self, resources: Sequence[Resource]):
+    def put_resources(self, resources: Sequence[Resource]) -> None:
         assert False
 
     def take_resources(self, resources: Sequence[Resource]) -> list[Resource]:
@@ -21,14 +21,14 @@ class InterfaceResourcePoolResourceMarket:
 
 
 class InterfacePlayerPowerPlantsPlayerResources:
-    def remove_power_plant(self, ppn: PowerPlantNumber, new_resources: dict[Resource, int]) -> None | RequestError:
+    def remove_power_plant(self, ppn: PowerPlantNumber, new_resources: Sequence[Resource]) -> None | RequestError:
         assert False
 
-    def number_of_connectable_cities(self, resources: dict[Resource, int]) -> int:
+    def number_of_connectable_cities(self, resources: Sequence[Resource]) -> int:
         assert False
 
-    def use_power_plant(self, ppns: list[PowerPlantNumber], resources_to_burn: dict[Resource, int]) -> int | RequestError:
+    def use_power_plant(self, ppns: list[PowerPlantNumber], resources_to_burn: Sequence[Resource]) -> int | RequestError:
         assert False
 
-    def can_store_resources(self, resources: dict[Resource, int]) -> bool:
+    def can_store_resources(self, resources: Sequence[Resource]) -> bool:
         assert False
