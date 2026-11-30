@@ -129,7 +129,7 @@ class TestResourceMarket(unittest.TestCase):
         price = self.market.get_price(2*[Resource.COAL,])
         self.assertIsNone(price)
 
-    def test_take_resources_sucess(self) -> None:
+    def test_take_resources_success(self) -> None:
         self.market.refill()
         self.check_resources(1, 3, 10, 1)
         self.market.take_resources(
@@ -137,7 +137,7 @@ class TestResourceMarket(unittest.TestCase):
         self.check_resources(0, 3, 8, 0)
         self.assertEqual(self.pool.storage_count, 1000)
 
-    def test_take_resources_sucess_using_storage(self) -> None:
+    def test_take_resources_success_using_storage(self) -> None:
         self.market.refill()
         self.check_resources(1, 3, 10, 1)
         self.market.take_resources(

@@ -8,6 +8,8 @@ from power_grid.phase_interfaces import (
     InterfacePlayerBoardPhases, InterfaceTownsPhases,
     InterfaceResourceMarketPhases, InterfacePowerPlantMarketPhases)
 
+class CheckAndBumpStep:
+    pass
 
 # number of players -> number of houses that triggers step 2 / game end
 STEP2_HOUSES: dict[int, int] = {2: 10, 3: 7, 4: 7, 5: 7, 6: 6}
