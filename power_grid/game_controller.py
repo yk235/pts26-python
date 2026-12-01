@@ -1,4 +1,4 @@
-# pylint: disable=invalid-name, too-many-arguments, too-many-positional-arguments, too-many-instance-attributes
+﻿# pylint: disable=invalid-name, too-many-arguments, too-many-positional-arguments, too-many-instance-attributes
 """Central game flow controller coordinating Power Grid phases and steps."""
 from __future__ import annotations
 from typing import Callable
@@ -56,23 +56,23 @@ class GameController(InterfaceGameController):
 
     def _begin(self, phase: GamePhase, phase_handle: InterfacePhase) -> None:
         self._gamePhase = phase
-        phase_handle.startPhase(self._playerOrder)
+        phase_handle.start_phase(self._playerOrder)
 
-    def _progressPhase(self) -> None:
+    def _progress_phase(self) -> None:
         match self._gamePhase:
             case GamePhase.AuctionPowerPlants:
                 if self._isFirstTurn:
                     self._playerOrder = self._order.reorder()
-                self._stepChecker.checkAndBumpToStep3()
+                self._stepChecker.check_and_bump_to_step3()
                 self._begin(GamePhase.BuyResources, self._buyingResources)
             case GamePhase.BuyResources:
                 self._begin(GamePhase.BuyHouses, self._buildingHouses)
             case GamePhase.BuyHouses:
-                self._stepChecker.checkAndBumpToStep2()
+                self._stepChecker.check_and_bump_to_step2()
                 self._begin(GamePhase.Bureaucracy, self._bureaucracy)
             case GamePhase.Bureaucracy:
                 self._isFirstTurn = False
-                self._stepChecker.checkAndBumpToStep3()
+                self._stepChecker.check_and_bump_to_step3()
                 self._playerOrder = self._order.reorder()
                 self._begin(GamePhase.AuctionPowerPlants, self._auction)
             case GamePhase.GameEnd:
@@ -91,66 +91,66 @@ class GameController(InterfaceGameController):
         if isinstance(res, RequestError):
             return res
         if res == PhaseStatus.PhaseEnds:
-            self._progressPhase()
+            self._progress_phase()
         elif res == PhaseStatus.GameEnds:
             self._gamePhase = GamePhase.GameEnd
         return None
 
-    def selectPowerPlantToBid(
+    def select_power_plant_to_bid(
         self, player: PlayerColor, ppn: PowerPlantNumber, firstBid: int
     ) -> RequestError | None:
         return self._handle(
             GamePhase.AuctionPowerPlants,
-            lambda: self._auction.selectPowerPlantToBid(player, ppn, firstBid),
+            lambda: self._auction.select_power_plant_to_bid(player, ppn, firstBid),
         )
 
-    def doNotWantPowerPlant(self, player: PlayerColor) -> RequestError | None:
+    def do_not_want_power_plant(self, player: PlayerColor) -> RequestError | None:
         return self._handle(
             GamePhase.AuctionPowerPlants,
-            lambda: self._auction.doNotWantPowerPlant(player),
+            lambda: self._auction.do_not_want_power_plant(player),
         )
 
-    def bidForCurrentPowerPlant(
+    def bid_for_current_power_plant(
         self, player: PlayerColor, bid: int
     ) -> RequestError | None:
         return self._handle(
             GamePhase.AuctionPowerPlants,
-            lambda: self._auction.bidForCurrentPowerPlant(player, bid),
+            lambda: self._auction.bid_for_current_power_plant(player, bid),
         )
 
-    def doNotBidForCurrentPowerPlant(
+    def do_not_bid_for_current_power_plant(
         self, player: PlayerColor
     ) -> RequestError | None:
         return self._handle(
             GamePhase.AuctionPowerPlants,
-            lambda: self._auction.doNotBidForCurrentPowerPlant(player),
+            lambda: self._auction.do_not_bid_for_current_power_plant(player),
         )
 
-    def removePowerPlant(
+    def remove_power_plant(
         self, player: PlayerColor, ppn: PowerPlantNumber, resources: list[Resource]
     ) -> RequestError | None:
         return self._handle(
             GamePhase.AuctionPowerPlants,
-            lambda: self._auction.removePowerPlant(player, ppn, resources),
+            lambda: self._auction.remove_power_plant(player, ppn, resources),
         )
 
-    def buyResources(
+    def buy_resources(
         self, player: PlayerColor, resources: list[Resource]
     ) -> RequestError | None:
         return self._handle(
             GamePhase.BuyResources,
-            lambda: self._buyingResources.buyResources(player, resources),
+            lambda: self._buyingResources.buy_resources(player, resources),
         )
 
-    def buyHouses(
+    def buy_houses(
         self, player: PlayerColor, townNames: list[str]
     ) -> RequestError | None:
         return self._handle(
             GamePhase.BuyHouses,
-            lambda: self._buildingHouses.buyHouses(player, townNames),
+            lambda: self._buildingHouses.buy_houses(player, townNames),
         )
 
-    def usePowerPlants(
+    def use_power_plants(
         self,
         player: PlayerColor,
         ppns: list[PowerPlantNumber],
@@ -158,20 +158,20 @@ class GameController(InterfaceGameController):
     ) -> RequestError | None:
         return self._handle(
             GamePhase.Bureaucracy,
-            lambda: self._bureaucracy.usePowerPlants(player, ppns, resourcesToBurn),
+            lambda: self._bureaucracy.use_power_plants(player, ppns, resourcesToBurn),
         )
 
-    def getState(self) -> str:
+    def get_state(self) -> str:
         match self._gamePhase:
             case GamePhase.AuctionPowerPlants:
-                return self._auction.getState()
+                return self._auction.get_state()
             case GamePhase.BuyResources:
-                return self._buyingResources.getState()
+                return self._buyingResources.get_state()
             case GamePhase.BuyHouses:
-                return self._buildingHouses.getState()
+                return self._buildingHouses.get_state()
             case GamePhase.Bureaucracy:
-                return self._bureaucracy.getState()
+                return self._bureaucracy.get_state()
             case GamePhase.GameEnd:
-                ranking = self._order.gameResult(self._bureaucracy.getPoweredTowns())
+                ranking = self._order.game_result(self._bureaucracy.get_powered_towns())
                 return ",".join(c.name for c in ranking)
         return ""

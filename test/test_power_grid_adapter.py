@@ -22,45 +22,45 @@ class FakeGameController(InterfaceGameController):
         self.error: RequestError | None = None
         self.state: str = '{"ok": true}'
 
-    def selectPowerPlantToBid(
+    def select_power_plant_to_bid(
         self, player: PlayerColor, ppn: PowerPlantNumber, firstBid: int
     ) -> RequestError | None:
         self.calls.append(("select", player, ppn, firstBid))
         return self.error
 
-    def doNotWantPowerPlant(self, player: PlayerColor) -> RequestError | None:
+    def do_not_want_power_plant(self, player: PlayerColor) -> RequestError | None:
         self.calls.append(("pass", player))
         return self.error
 
-    def bidForCurrentPowerPlant(
+    def bid_for_current_power_plant(
         self, player: PlayerColor, bid: int
     ) -> RequestError | None:
         self.calls.append(("bid", player, bid))
         return self.error
 
-    def doNotBidForCurrentPowerPlant(self, player: PlayerColor) -> RequestError | None:
+    def do_not_bid_for_current_power_plant(self, player: PlayerColor) -> RequestError | None:
         self.calls.append(("fold", player))
         return self.error
 
-    def removePowerPlant(
+    def remove_power_plant(
         self, player: PlayerColor, ppn: PowerPlantNumber, resources: list[Resource]
     ) -> RequestError | None:
         self.calls.append(("remove", player, ppn, resources))
         return self.error
 
-    def buyResources(
+    def buy_resources(
         self, player: PlayerColor, resources: list[Resource]
     ) -> RequestError | None:
         self.calls.append(("buy_resources", player, resources))
         return self.error
 
-    def buyHouses(
+    def buy_houses(
         self, player: PlayerColor, townNames: list[str]
     ) -> RequestError | None:
         self.calls.append(("buy_houses", player, townNames))
         return self.error
 
-    def usePowerPlants(
+    def use_power_plants(
         self,
         player: PlayerColor,
         ppns: list[PowerPlantNumber],
@@ -69,7 +69,7 @@ class FakeGameController(InterfaceGameController):
         self.calls.append(("use_plants", player, ppns, resourcesToBurn))
         return self.error
 
-    def getState(self) -> str:
+    def get_state(self) -> str:
         return self.state
 
 
@@ -82,35 +82,35 @@ class TestPowerGridGameAdapter(TestCase):
 
     def test_all_methods_translate_arguments(self) -> None:
         self.assertEqual(
-            self.adapter.selectPowerPlantToBid(0, 7, 10),
+            self.adapter.select_power_plant_to_bid(0, 7, 10),
             SerializedGameState('{"ok": true}'),
         )
         self.assertEqual(
-            self.adapter.doNotWantPowerPlant(1),
+            self.adapter.do_not_want_power_plant(1),
             SerializedGameState('{"ok": true}'),
         )
         self.assertEqual(
-            self.adapter.bidForCurrentPowerPlant(0, 11),
+            self.adapter.bid_for_current_power_plant(0, 11),
             SerializedGameState('{"ok": true}'),
         )
         self.assertEqual(
-            self.adapter.doNotBidForCurrentPowerPlant(1),
+            self.adapter.do_not_bid_for_current_power_plant(1),
             SerializedGameState('{"ok": true}'),
         )
         self.assertEqual(
-            self.adapter.removePowerPlant(0, 3, "CO"),
+            self.adapter.remove_power_plant(0, 3, "CO"),
             SerializedGameState('{"ok": true}'),
         )
         self.assertEqual(
-            self.adapter.buyResources(1, "COGU"),
+            self.adapter.buy_resources(1, "COGU"),
             SerializedGameState('{"ok": true}'),
         )
         self.assertEqual(
-            self.adapter.buyHouses(0, ["Berlin", "Hamburg"]),
+            self.adapter.buy_houses(0, ["Berlin", "Hamburg"]),
             SerializedGameState('{"ok": true}'),
         )
         self.assertEqual(
-            self.adapter.usePowerPlants(1, [4, 10], "CC"),
+            self.adapter.use_power_plants(1, [4, 10], "CC"),
             SerializedGameState('{"ok": true}'),
         )
 
@@ -143,15 +143,15 @@ class TestPowerGridGameAdapter(TestCase):
         )
 
     def test_invalid_inputs_and_controller_error(self) -> None:
-        self.assertIsInstance(self.adapter.doNotWantPowerPlant(-1), RequestError)
-        self.assertIsInstance(self.adapter.doNotWantPowerPlant(2), RequestError)
-        self.assertIsInstance(self.adapter.buyResources(0, "CX"), RequestError)
-        self.assertIsInstance(self.adapter.removePowerPlant(0, 3, "Z"), RequestError)
-        self.assertIsInstance(self.adapter.usePowerPlants(0, [3], "?"), RequestError)
+        self.assertIsInstance(self.adapter.do_not_want_power_plant(-1), RequestError)
+        self.assertIsInstance(self.adapter.do_not_want_power_plant(2), RequestError)
+        self.assertIsInstance(self.adapter.buy_resources(0, "CX"), RequestError)
+        self.assertIsInstance(self.adapter.remove_power_plant(0, 3, "Z"), RequestError)
+        self.assertIsInstance(self.adapter.use_power_plants(0, [3], "?"), RequestError)
         self.assertEqual(self.controller.calls, [])
 
         self.controller.error = RequestError("nope")
-        self.assertEqual(self.adapter.buyHouses(0, []), RequestError("nope"))
+        self.assertEqual(self.adapter.buy_houses(0, []), RequestError("nope"))
 
 
 if __name__ == "__main__":

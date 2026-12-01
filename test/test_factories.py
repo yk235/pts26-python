@@ -78,33 +78,33 @@ class StubPowerPlantMarket(InterfacePowerPlantMarketPhases):
 class StubAuction(InterfaceAuctionPowerPlants):
     """Ends auction immediately once the test grants plants via boards."""
 
-    def startPhase(self, playerOrder: list[PlayerColor]) -> None:
+    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
         pass
 
-    def selectPowerPlantToBid(
+    def select_power_plant_to_bid(
         self, player: PlayerColor, ppn: PowerPlantNumber, firstBid: int
     ) -> PhaseStatus | RequestError:
         return PhaseStatus.PhaseEnds
 
-    def doNotWantPowerPlant(self, player: PlayerColor) -> PhaseStatus | RequestError:
+    def do_not_want_power_plant(self, player: PlayerColor) -> PhaseStatus | RequestError:
         return PhaseStatus.PhaseEnds
 
-    def bidForCurrentPowerPlant(
+    def bid_for_current_power_plant(
         self, player: PlayerColor, bid: int
     ) -> PhaseStatus | RequestError:
         return PhaseStatus.PhaseContinues
 
-    def doNotBidForCurrentPowerPlant(
+    def do_not_bid_for_current_power_plant(
         self, player: PlayerColor
     ) -> PhaseStatus | RequestError:
         return PhaseStatus.PhaseContinues
 
-    def removePowerPlant(
+    def remove_power_plant(
         self, player: PlayerColor, ppn: PowerPlantNumber, resources: list[Resource]
     ) -> PhaseStatus | RequestError:
         return PhaseStatus.PhaseContinues
 
-    def getState(self) -> str:
+    def get_state(self) -> str:
         return json.dumps({"phase": "Auction"})
 
 
@@ -135,26 +135,26 @@ class TestFactoriesBlueIntegration(TestCase):
         )
 
         # Auction ends -> BuyResources starts in reverse order (BLUE, RED)
-        res = adapter.doNotWantPowerPlant(0)
+        res = adapter.do_not_want_power_plant(0)
         self.assertIsInstance(res, SerializedGameState)
         assert isinstance(res, SerializedGameState)
         self.assertEqual(json.loads(res.state)["currentPlayer"], "BLUE")
 
         # Both pass buying resources -> BuyHouses starts (BLUE, RED)
-        self.assertIsInstance(adapter.buyResources(1, ""), SerializedGameState)
-        res = adapter.buyResources(0, "")
+        self.assertIsInstance(adapter.buy_resources(1, ""), SerializedGameState)
+        res = adapter.buy_resources(0, "")
         assert isinstance(res, SerializedGameState)
         self.assertEqual(json.loads(res.state)["phase"], "BuyHouses")
 
         # BLUE builds Berlin, RED builds nothing -> Bureaucracy
-        self.assertIsInstance(adapter.buyHouses(1, ["Berlin"]), SerializedGameState)
-        res = adapter.buyHouses(0, [])
+        self.assertIsInstance(adapter.buy_houses(1, ["Berlin"]), SerializedGameState)
+        res = adapter.buy_houses(0, [])
         assert isinstance(res, SerializedGameState)
         self.assertEqual(json.loads(res.state)["phase"], "Bureaucracy")
 
         # Both power 0 towns -> markets refill & prepare next turn -> Auction
-        self.assertIsInstance(adapter.usePowerPlants(0, [], ""), SerializedGameState)
-        res = adapter.usePowerPlants(1, [], "")
+        self.assertIsInstance(adapter.use_power_plants(0, [], ""), SerializedGameState)
+        res = adapter.use_power_plants(1, [], "")
         assert isinstance(res, SerializedGameState)
         self.assertEqual(json.loads(res.state)["phase"], "Auction")
         self.assertEqual(pp_market.prepared, 1)

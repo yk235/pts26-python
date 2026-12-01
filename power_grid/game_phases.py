@@ -53,7 +53,7 @@ class DeterminePlayerOrder(InterfaceDeterminePlayerOrder):
         return sorted(self._players, key=lambda p: (
             -self._towns.get_number_of_houses(p), -self._best_power_plant(p)))
 
-    def gameResult(self, poweredTowns: Mapping[PlayerColor, int]) -> list[PlayerColor]:
+    def game_result(self, poweredTowns: Mapping[PlayerColor, int]) -> list[PlayerColor]:
         """Players ordered from the winner: most powered towns in the last
         turn, then most money, then most houses."""
         return sorted(self._players, key=lambda p: (
@@ -76,7 +76,7 @@ class _SequentialPhase(InterfacePhase):
         self._current = 0
         self._name = name
 
-    def startPhase(self, playerOrder: list[PlayerColor]) -> None:
+    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
         """playerOrder is the normal order, players act in reverse order."""
         _check_players(self._players, playerOrder)
         self._order = list(reversed(playerOrder))
@@ -95,7 +95,7 @@ class _SequentialPhase(InterfacePhase):
             return PhaseStatus.PhaseEnds
         return PhaseStatus.PhaseContinues
 
-    def getState(self) -> str:
+    def get_state(self) -> str:
         current = (self._order[self._current].name
                    if self._current < len(self._order) else None)
         return json.dumps({
@@ -111,7 +111,7 @@ class BuyingResources(_SequentialPhase, InterfaceBuyingResources):
     def __init__(self, players: Mapping[PlayerColor, InterfacePlayerBoardPhases]) -> None:
         super().__init__(players, "BuyResources")
 
-    def buyResources(self, player: PlayerColor,
+    def buy_resources(self, player: PlayerColor,
                      resources: list[Resource]) -> PhaseStatus | RequestError:
         """Buy all given resources at once. Empty list means passing."""
         error = self._check_turn(player)
@@ -133,7 +133,7 @@ class BuildingHouses(_SequentialPhase, InterfaceBuildingHouses):
         super().__init__(players, "BuyHouses")
         self._towns = towns
 
-    def buyHouses(self, player: PlayerColor,
+    def buy_houses(self, player: PlayerColor,
                   townNames: list[str]) -> PhaseStatus | RequestError:
         """Build houses in all given towns. Empty list means passing."""
         error = self._check_turn(player)
@@ -177,12 +177,12 @@ class Bureaucracy(InterfaceBureaucracy):  # pylint: disable=too-many-arguments,t
         self._waiting = []
         self._powered = {}
 
-    def startPhase(self, playerOrder: list[PlayerColor]) -> None:
+    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
         _check_players(self._players, playerOrder)
         self._waiting = list(playerOrder)
         self._powered = {}
 
-    def usePowerPlants(self, player: PlayerColor, ppns: list[PowerPlantNumber],
+    def use_power_plants(self, player: PlayerColor, ppns: list[PowerPlantNumber],
                        resourcesToBurn: list[Resource]) -> PhaseStatus | RequestError:
         """Empty ppns means the player powers nothing (still gets paid for 0)."""
         if player not in self._waiting:
@@ -208,11 +208,11 @@ class Bureaucracy(InterfaceBureaucracy):  # pylint: disable=too-many-arguments,t
         self._power_plant_market.prepare_next_turn()
         return PhaseStatus.PhaseEnds
 
-    def getPoweredTowns(self) -> dict[PlayerColor, int]:
-        """Towns powered by each player in this phase (used for gameResult)."""
+    def get_powered_towns(self) -> dict[PlayerColor, int]:
+        """Towns powered by each player in this phase (used for game_result)."""
         return dict(self._powered)
 
-    def getState(self) -> str:
+    def get_state(self) -> str:
         return json.dumps({
             "phase": "Bureaucracy",
             "waiting": [p.name for p in self._waiting],
@@ -239,33 +239,33 @@ class CheckAndBumpStep(InterfaceCheckAndBumpStep):
         self._power_plant_market = power_plant_market
         self._step2_houses = step2_houses
 
-    def getStep(self) -> int:
+    def get_step(self) -> int:
         return self._step
 
-    def _startStep2(self) -> None:
+    def _start_step2(self) -> None:
         self._step = 2
         self._towns.start_step2()
         self._resource_market.start_step2()
         self._power_plant_market.start_step2()
 
-    def _startStep3(self) -> None:
+    def _start_step3(self) -> None:
         self._step = 3
         self._towns.start_step3()
         self._resource_market.start_step3()
         self._power_plant_market.start_step3()
 
-    def checkAndBumpToStep2(self) -> bool:
+    def check_and_bump_to_step2(self) -> bool:
         """Call after building houses. Returns True if step 2 started."""
         if self._step == 1 and \
                 self._towns.get_max_number_of_houses() >= self._step2_houses:
-            self._startStep2()
+            self._start_step2()
             return True
         return False
 
-    def checkAndBumpToStep3(self) -> bool:
+    def check_and_bump_to_step3(self) -> bool:
         """Call when the power plant market may have drawn the step 3 card.
         Returns True if step 3 started."""
         if self._step < 3 and self._power_plant_market.is_step3_start():
-            self._startStep3()
+            self._start_step3()
             return True
         return False

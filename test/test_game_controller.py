@@ -35,7 +35,7 @@ class FakeOrder(InterfaceDeterminePlayerOrder):
         self.reorder_calls += 1
         return list(self.orders[idx])
 
-    def gameResult(self, poweredTowns: Mapping[PlayerColor, int]) -> list[PlayerColor]:
+    def game_result(self, poweredTowns: Mapping[PlayerColor, int]) -> list[PlayerColor]:
         self.last_powered = dict(poweredTowns)
         return sorted(poweredTowns.keys(), key=lambda p: -poweredTowns[p])
 
@@ -46,38 +46,38 @@ class FakeAuction(InterfaceAuctionPowerPlants):
         self.next_status: PhaseStatus | RequestError = PhaseStatus.PhaseContinues
         self.calls: list[str] = []
 
-    def startPhase(self, playerOrder: list[PlayerColor]) -> None:
+    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
         self.started_with.append(list(playerOrder))
 
-    def selectPowerPlantToBid(
+    def select_power_plant_to_bid(
         self, player: PlayerColor, ppn: PowerPlantNumber, firstBid: int
     ) -> PhaseStatus | RequestError:
         self.calls.append(f"select:{player.name}:{ppn.number}:{firstBid}")
         return self.next_status
 
-    def doNotWantPowerPlant(self, player: PlayerColor) -> PhaseStatus | RequestError:
+    def do_not_want_power_plant(self, player: PlayerColor) -> PhaseStatus | RequestError:
         self.calls.append(f"pass:{player.name}")
         return self.next_status
 
-    def bidForCurrentPowerPlant(
+    def bid_for_current_power_plant(
         self, player: PlayerColor, bid: int
     ) -> PhaseStatus | RequestError:
         self.calls.append(f"bid:{player.name}:{bid}")
         return self.next_status
 
-    def doNotBidForCurrentPowerPlant(
+    def do_not_bid_for_current_power_plant(
         self, player: PlayerColor
     ) -> PhaseStatus | RequestError:
         self.calls.append(f"fold:{player.name}")
         return self.next_status
 
-    def removePowerPlant(
+    def remove_power_plant(
         self, player: PlayerColor, ppn: PowerPlantNumber, resources: list[Resource]
     ) -> PhaseStatus | RequestError:
         self.calls.append(f"remove:{player.name}:{ppn.number}:{len(resources)}")
         return self.next_status
 
-    def getState(self) -> str:
+    def get_state(self) -> str:
         return "auction_state"
 
 
@@ -86,15 +86,15 @@ class FakeBuyingResources(InterfaceBuyingResources):
         self.started_with: list[list[PlayerColor]] = []
         self.next_status: PhaseStatus | RequestError = PhaseStatus.PhaseContinues
 
-    def startPhase(self, playerOrder: list[PlayerColor]) -> None:
+    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
         self.started_with.append(list(playerOrder))
 
-    def buyResources(
+    def buy_resources(
         self, player: PlayerColor, resources: list[Resource]
     ) -> PhaseStatus | RequestError:
         return self.next_status
 
-    def getState(self) -> str:
+    def get_state(self) -> str:
         return "resources_state"
 
 
@@ -103,15 +103,15 @@ class FakeBuildingHouses(InterfaceBuildingHouses):
         self.started_with: list[list[PlayerColor]] = []
         self.next_status: PhaseStatus | RequestError = PhaseStatus.PhaseContinues
 
-    def startPhase(self, playerOrder: list[PlayerColor]) -> None:
+    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
         self.started_with.append(list(playerOrder))
 
-    def buyHouses(
+    def buy_houses(
         self, player: PlayerColor, townNames: list[str]
     ) -> PhaseStatus | RequestError:
         return self.next_status
 
-    def getState(self) -> str:
+    def get_state(self) -> str:
         return "houses_state"
 
 
@@ -121,10 +121,10 @@ class FakeBureaucracy(InterfaceBureaucracy):
         self.next_status: PhaseStatus | RequestError = PhaseStatus.PhaseContinues
         self.powered: dict[PlayerColor, int] = {RED: 2, BLUE: 5}
 
-    def startPhase(self, playerOrder: list[PlayerColor]) -> None:
+    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
         self.started_with.append(list(playerOrder))
 
-    def usePowerPlants(
+    def use_power_plants(
         self,
         player: PlayerColor,
         ppns: list[PowerPlantNumber],
@@ -132,10 +132,10 @@ class FakeBureaucracy(InterfaceBureaucracy):
     ) -> PhaseStatus | RequestError:
         return self.next_status
 
-    def getPoweredTowns(self) -> dict[PlayerColor, int]:
+    def get_powered_towns(self) -> dict[PlayerColor, int]:
         return dict(self.powered)
 
-    def getState(self) -> str:
+    def get_state(self) -> str:
         return "bureaucracy_state"
 
 
@@ -144,14 +144,14 @@ class FakeStepChecker(InterfaceCheckAndBumpStep):
         self.step2_checks: int = 0
         self.step3_checks: int = 0
 
-    def getStep(self) -> int:
+    def get_step(self) -> int:
         return 1
 
-    def checkAndBumpToStep2(self) -> bool:
+    def check_and_bump_to_step2(self) -> bool:
         self.step2_checks += 1
         return False
 
-    def checkAndBumpToStep3(self) -> bool:
+    def check_and_bump_to_step3(self) -> bool:
         self.step3_checks += 1
         return False
 
@@ -176,74 +176,74 @@ class TestGameController(TestCase):
         )
 
     def test_wrong_phase_and_error_forwarding(self) -> None:
-        self.assertEqual(self.controller.getState(), "auction_state")
-        self.assertIsInstance(self.controller.buyResources(RED, []), RequestError)
-        self.assertIsInstance(self.controller.buyHouses(RED, []), RequestError)
-        self.assertIsInstance(self.controller.usePowerPlants(RED, [], []), RequestError)
+        self.assertEqual(self.controller.get_state(), "auction_state")
+        self.assertIsInstance(self.controller.buy_resources(RED, []), RequestError)
+        self.assertIsInstance(self.controller.buy_houses(RED, []), RequestError)
+        self.assertIsInstance(self.controller.use_power_plants(RED, [], []), RequestError)
 
         self.auction.next_status = RequestError("bad bid")
         self.assertEqual(
-            self.controller.bidForCurrentPowerPlant(RED, 5),
+            self.controller.bid_for_current_power_plant(RED, 5),
             RequestError("bad bid"),
         )
-        self.assertEqual(self.controller.getState(), "auction_state")
+        self.assertEqual(self.controller.get_state(), "auction_state")
 
     def test_full_turn_and_second_turn_order(self) -> None:
         # Turn 1 Auction: forwards all auction methods, ends -> reorders + step 3 check
         self.assertIsNone(
-            self.controller.selectPowerPlantToBid(RED, PowerPlantNumber(3), 3)
+            self.controller.select_power_plant_to_bid(RED, PowerPlantNumber(3), 3)
         )
-        self.assertIsNone(self.controller.bidForCurrentPowerPlant(BLUE, 4))
-        self.assertIsNone(self.controller.doNotBidForCurrentPowerPlant(RED))
+        self.assertIsNone(self.controller.bid_for_current_power_plant(BLUE, 4))
+        self.assertIsNone(self.controller.do_not_bid_for_current_power_plant(RED))
         self.assertIsNone(
-            self.controller.removePowerPlant(BLUE, PowerPlantNumber(1), [Resource.COAL])
+            self.controller.remove_power_plant(BLUE, PowerPlantNumber(1), [Resource.COAL])
         )
         self.auction.next_status = PhaseStatus.PhaseEnds
-        self.assertIsNone(self.controller.doNotWantPowerPlant(BLUE))
+        self.assertIsNone(self.controller.do_not_want_power_plant(BLUE))
 
         self.assertEqual(self.order.reorder_calls, 2)
         self.assertEqual(self.steps.step3_checks, 1)
         self.assertEqual(self.buying.started_with, [[BLUE, RED]])
-        self.assertEqual(self.controller.getState(), "resources_state")
+        self.assertEqual(self.controller.get_state(), "resources_state")
 
         # Turn 1 BuyResources -> BuyHouses
         self.buying.next_status = PhaseStatus.PhaseEnds
-        self.assertIsNone(self.controller.buyResources(RED, []))
+        self.assertIsNone(self.controller.buy_resources(RED, []))
         self.assertEqual(self.building.started_with, [[BLUE, RED]])
-        self.assertEqual(self.controller.getState(), "houses_state")
+        self.assertEqual(self.controller.get_state(), "houses_state")
 
         # Turn 1 BuyHouses -> step 2 check -> Bureaucracy
         self.building.next_status = PhaseStatus.PhaseEnds
-        self.assertIsNone(self.controller.buyHouses(RED, ["Berlin"]))
+        self.assertIsNone(self.controller.buy_houses(RED, ["Berlin"]))
         self.assertEqual(self.steps.step2_checks, 1)
         self.assertEqual(self.bureaucracy.started_with, [[BLUE, RED]])
-        self.assertEqual(self.controller.getState(), "bureaucracy_state")
+        self.assertEqual(self.controller.get_state(), "bureaucracy_state")
 
         # Turn 1 Bureaucracy -> step 3 check -> reorder -> Turn 2 Auction
         self.bureaucracy.next_status = PhaseStatus.PhaseEnds
-        self.assertIsNone(self.controller.usePowerPlants(RED, [], []))
+        self.assertIsNone(self.controller.use_power_plants(RED, [], []))
         self.assertEqual(self.steps.step3_checks, 2)
         self.assertEqual(self.order.reorder_calls, 3)
         self.assertEqual(self.auction.started_with[-1], [RED, BLUE])
-        self.assertEqual(self.controller.getState(), "auction_state")
+        self.assertEqual(self.controller.get_state(), "auction_state")
 
         # Turn 2 Auction ends -> does NOT reorder again before BuyResources
-        self.assertIsNone(self.controller.doNotWantPowerPlant(RED))
+        self.assertIsNone(self.controller.do_not_want_power_plant(RED))
         self.assertEqual(self.order.reorder_calls, 3)
 
     def test_game_end(self) -> None:
         self.auction.next_status = PhaseStatus.PhaseEnds
-        self.controller.doNotWantPowerPlant(RED)
+        self.controller.do_not_want_power_plant(RED)
         self.buying.next_status = PhaseStatus.PhaseEnds
-        self.controller.buyResources(RED, [])
+        self.controller.buy_resources(RED, [])
         self.building.next_status = PhaseStatus.PhaseEnds
-        self.controller.buyHouses(RED, [])
+        self.controller.buy_houses(RED, [])
 
         self.bureaucracy.next_status = PhaseStatus.GameEnds
-        self.assertIsNone(self.controller.usePowerPlants(RED, [], []))
-        self.assertEqual(self.controller.getState(), "BLUE,RED")
+        self.assertIsNone(self.controller.use_power_plants(RED, [], []))
+        self.assertEqual(self.controller.get_state(), "BLUE,RED")
         self.assertEqual(self.order.last_powered, {RED: 2, BLUE: 5})
-        self.assertIsInstance(self.controller.doNotWantPowerPlant(RED), RequestError)
+        self.assertIsInstance(self.controller.do_not_want_power_plant(RED), RequestError)
 
 
 if __name__ == "__main__":

@@ -32,12 +32,12 @@ class PowerGridGameAdapter(PowerGridRulesGameInterface):
         self._controller = controller
         self._players = list(players)
 
-    def _toColor(self, playerId: int) -> PlayerColor | RequestError:
+    def _to_color(self, playerId: int) -> PlayerColor | RequestError:
         if not 0 <= playerId < len(self._players):
             return RequestError(f"Incorrect player id {playerId}")
         return self._players[playerId]
 
-    def _toResources(self, encoded: str) -> list[Resource] | RequestError:
+    def _to_resources(self, encoded: str) -> list[Resource] | RequestError:
         result: list[Resource] = []
         for ch in encoded:
             if ch not in self._RESOURCE_CODES:
@@ -50,88 +50,88 @@ class PowerGridGameAdapter(PowerGridRulesGameInterface):
         playerId: int,
         action: Callable[[PlayerColor], RequestError | None],
     ) -> SerializedGameState | RequestError:
-        color = self._toColor(playerId)
+        color = self._to_color(playerId)
         if isinstance(color, RequestError):
             return color
         error = action(color)
         if error is not None:
             return error
-        return SerializedGameState(self._controller.getState())
+        return SerializedGameState(self._controller.get_state())
 
-    def selectPowerPlantToBid(
+    def select_power_plant_to_bid(
         self, playerId: int, powerPlantNumber: int, firstBid: int
     ) -> SerializedGameState | RequestError:
         return self._execute(
             playerId,
-            lambda p: self._controller.selectPowerPlantToBid(
+            lambda p: self._controller.select_power_plant_to_bid(
                 p, PowerPlantNumber(powerPlantNumber), firstBid
             ),
         )
 
-    def doNotWantPowerPlant(
+    def do_not_want_power_plant(
         self, playerId: int
     ) -> SerializedGameState | RequestError:
         return self._execute(
             playerId,
-            lambda p: self._controller.doNotWantPowerPlant(p),  # pylint: disable=unnecessary-lambda
+            lambda p: self._controller.do_not_want_power_plant(p),  # pylint: disable=unnecessary-lambda
         )
 
-    def bidForCurrentPowerPlant(
+    def bid_for_current_power_plant(
         self, playerId: int, bid: int
     ) -> SerializedGameState | RequestError:
         return self._execute(
             playerId,
-            lambda p: self._controller.bidForCurrentPowerPlant(p, bid),
+            lambda p: self._controller.bid_for_current_power_plant(p, bid),
         )
 
-    def doNotBidForCurrentPowerPlant(
+    def do_not_bid_for_current_power_plant(
         self, playerId: int
     ) -> SerializedGameState | RequestError:
         return self._execute(
             playerId,
-            lambda p: self._controller.doNotBidForCurrentPowerPlant(p),  # pylint: disable=unnecessary-lambda
+            lambda p: self._controller.do_not_bid_for_current_power_plant(p),  # pylint: disable=unnecessary-lambda
         )
 
-    def removePowerPlant(
+    def remove_power_plant(
         self, playerId: int, powerPlantNumber: int, removedResources: str
     ) -> SerializedGameState | RequestError:
-        resources = self._toResources(removedResources)
+        resources = self._to_resources(removedResources)
         if isinstance(resources, RequestError):
             return resources
         return self._execute(
             playerId,
-            lambda p: self._controller.removePowerPlant(
+            lambda p: self._controller.remove_power_plant(
                 p, PowerPlantNumber(powerPlantNumber), resources
             ),
         )
 
-    def buyResources(
+    def buy_resources(
         self, playerId: int, resources: str
     ) -> SerializedGameState | RequestError:
-        parsed = self._toResources(resources)
+        parsed = self._to_resources(resources)
         if isinstance(parsed, RequestError):
             return parsed
         return self._execute(
             playerId,
-            lambda p: self._controller.buyResources(p, parsed),
+            lambda p: self._controller.buy_resources(p, parsed),
         )
 
-    def buyHouses(
+    def buy_houses(
         self, playerId: int, townNames: list[str]
     ) -> SerializedGameState | RequestError:
         return self._execute(
             playerId,
-            lambda p: self._controller.buyHouses(p, townNames),
+            lambda p: self._controller.buy_houses(p, townNames),
         )
 
-    def usePowerPlants(
+    def use_power_plants(
         self, playerId: int, powerPlantNumbers: list[int], resourcesToBurn: str
     ) -> SerializedGameState | RequestError:
-        resources = self._toResources(resourcesToBurn)
+        resources = self._to_resources(resourcesToBurn)
         if isinstance(resources, RequestError):
             return resources
         ppns = [PowerPlantNumber(n) for n in powerPlantNumbers]
         return self._execute(
             playerId,
-            lambda p: self._controller.usePowerPlants(p, ppns, resources),
+            lambda p: self._controller.use_power_plants(p, ppns, resources),
         )
