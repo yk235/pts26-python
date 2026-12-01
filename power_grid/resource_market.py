@@ -4,7 +4,7 @@ from collections import Counter
 from typing import Mapping, Sequence, Any
 from power_grid.simple_types import Resource
 from power_grid.interfaces import InterfaceResourcePoolResourceMarket
-from power_grid.phase_interfaces import InterfaceResourceMarketPhases
+from power_grid.interfaces import InterfaceResourceMarketPhases
 
 
 class ResourceMarket(InterfaceResourceMarketPhases):

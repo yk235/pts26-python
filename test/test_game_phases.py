@@ -3,7 +3,7 @@ import json
 from unittest import TestCase, main
 from power_grid.simple_types import (
     PlayerColor, PhaseStatus, PowerPlantNumber, RequestError, Resource)
-from power_grid.phase_interfaces import (
+from power_grid.interfaces import (
     InterfacePlayerBoardPhases, InterfaceTownsPhases,
     InterfaceResourceMarketPhases, InterfacePowerPlantMarketPhases)
 from power_grid.game_phases import (
@@ -117,6 +117,7 @@ class FakePowerPlantMarket(InterfacePowerPlantMarketPhases):
     def __init__(self) -> None:
         self.step3 = False
         self.prepared = 0
+        self.started2 = False
         self.started3 = False
 
     def prepare_next_turn(self) -> None:
@@ -124,6 +125,9 @@ class FakePowerPlantMarket(InterfacePowerPlantMarketPhases):
 
     def is_step3_start(self) -> bool:
         return self.step3
+
+    def start_step2(self) -> None:
+        self.started2 = True
 
     def start_step3(self) -> None:
         self.started3 = True
@@ -248,6 +252,7 @@ class TestCheckAndBumpStep(TestCase):
         towns.houses[RED] = 7
         self.assertTrue(step.checkAndBumpToStep2())
         self.assertEqual((step.getStep(), towns.step, market.step), (2, 2, 2))
+        self.assertTrue(pp_market.started2)
         self.assertFalse(step.checkAndBumpToStep2())
         pp_market.step3 = True
         self.assertTrue(step.checkAndBumpToStep3())

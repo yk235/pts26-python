@@ -10,8 +10,7 @@ import json
 from typing import Mapping, Sequence
 from power_grid.simple_types import (
     PlayerColor, PhaseStatus, PowerPlantNumber, RequestError, Resource)
-from power_grid.phase_interfaces import (
-    InterfaceAuctionPowerPlants,
+from power_grid.interfaces import (
     InterfaceBuildingHouses,
     InterfaceBureaucracy,
     InterfaceBuyingResources,
@@ -33,38 +32,6 @@ def _check_players(players: Mapping[PlayerColor, InterfacePlayerBoardPhases],
                    player_order: Sequence[PlayerColor]) -> None:
     assert len(set(player_order)) == len(player_order)
     assert all(player in players for player in player_order)
-
-
-class AuctionPowerPlants(InterfaceAuctionPowerPlants):  # pylint: disable=unused-argument
-    """Stub only. Implemented individually (red class)."""
-    _isFirstRound: bool
-
-    def __init__(self) -> None:
-        self._isFirstRound = True
-
-    def startPhase(self, playerOrder: list[PlayerColor]) -> None:
-        pass
-
-    def selectPowerPlantToBid(self, player: PlayerColor, ppn: PowerPlantNumber,
-                              firstBid: int) -> PhaseStatus | RequestError:
-        return RequestError("Not implemented")
-
-    def doNotWantPowerPlant(self, player: PlayerColor) -> PhaseStatus | RequestError:
-        return RequestError("Not implemented")
-
-    def bidForCurrentPowerPlant(self, player: PlayerColor,
-                                bid: int) -> PhaseStatus | RequestError:
-        return RequestError("Not implemented")
-
-    def doNotBidForCurrentPowerPlant(self, player: PlayerColor) -> PhaseStatus | RequestError:
-        return RequestError("Not implemented")
-
-    def removePowerPlant(self, player: PlayerColor, ppn: PowerPlantNumber,
-                         resources: list[Resource]) -> PhaseStatus | RequestError:
-        return RequestError("Not implemented")
-
-    def getState(self) -> str:
-        return ""
 
 
 class DeterminePlayerOrder(InterfaceDeterminePlayerOrder):
@@ -279,6 +246,7 @@ class CheckAndBumpStep(InterfaceCheckAndBumpStep):
         self._step = 2
         self._towns.start_step2()
         self._resource_market.start_step2()
+        self._power_plant_market.start_step2()
 
     def _startStep3(self) -> None:
         self._step = 3

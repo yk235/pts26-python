@@ -5,7 +5,7 @@ from unittest import TestCase, main
 
 from power_grid.connections import Connections
 from power_grid.factories import create_game_adapter
-from power_grid.phase_interfaces import (
+from power_grid.interfaces import (
     InterfaceAuctionPowerPlants,
     InterfacePowerPlantMarketPhases,
     InterfaceTownsPhases,
@@ -67,6 +67,9 @@ class StubPowerPlantMarket(InterfacePowerPlantMarketPhases):
 
     def is_step3_start(self) -> bool:
         return False
+
+    def start_step2(self) -> None:
+        pass
 
     def start_step3(self) -> None:
         pass

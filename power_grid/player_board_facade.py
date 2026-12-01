@@ -8,7 +8,10 @@ from power_grid.interfaces import (
     InterfaceResourceMarketPlayerBoard,
     InterfaceResourcePoolResourceMarket,
 )
-from power_grid.phase_interfaces import InterfacePlayerBoardPhases
+from power_grid.interfaces import (
+    InterfacePlayerBoardAuction,
+    InterfacePlayerBoardPhases,
+)
 from power_grid.player_money import PlayerMoney
 from power_grid.player_power_plants import PlayerPowerPlants
 from power_grid.player_resources import PlayerResources
@@ -21,7 +24,7 @@ from power_grid.simple_types import (
 )
 
 
-class PlayerBoardFacade(InterfacePlayerBoardPhases):
+class PlayerBoardFacade(InterfacePlayerBoardPhases, InterfacePlayerBoardAuction):
     """A facade combining a player's money, power plants and resources.
 
     ``power_plant_catalog`` supplies the PowerPlant data for each number.

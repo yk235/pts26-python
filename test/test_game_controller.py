@@ -4,7 +4,7 @@ from typing import Mapping
 from unittest import TestCase, main
 
 from power_grid.game_controller import GameController
-from power_grid.phase_interfaces import (
+from power_grid.interfaces import (
     InterfaceAuctionPowerPlants,
     InterfaceBuildingHouses,
     InterfaceBureaucracy,

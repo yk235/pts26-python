@@ -1,7 +1,7 @@
 """Factories wiring the collaborative green and blue Power Grid components."""
 from __future__ import annotations
 
-from typing import Mapping, Sequence
+from typing import Callable, Mapping, Sequence
 
 from power_grid.game_controller import GameController
 from power_grid.game_phases import (
@@ -13,7 +13,7 @@ from power_grid.game_phases import (
     CheckAndBumpStep,
     DeterminePlayerOrder,
 )
-from power_grid.phase_interfaces import (
+from power_grid.interfaces import (
     InterfaceAuctionPowerPlants,
     InterfacePowerPlantMarketPhases,
     InterfaceTownsPhases,
@@ -26,6 +26,10 @@ from power_grid.simple_types import PlayerColor, PowerPlant, Resource
 
 
 DEFAULT_PLANT_LIMIT: dict[int, int] = {2: 4, 3: 3, 4: 3, 5: 3, 6: 3}
+
+AuctionFactory = Callable[
+    [Mapping[PlayerColor, PlayerBoardFacade]], InterfaceAuctionPowerPlants
+]
 
 
 def create_player_boards(
@@ -54,7 +58,7 @@ def create_game_controller(  # pylint: disable=too-many-arguments, too-many-posi
     players: Sequence[PlayerColor],
     towns: InterfaceTownsPhases,
     power_plant_market: InterfacePowerPlantMarketPhases,
-    auction: InterfaceAuctionPowerPlants,
+    auction: InterfaceAuctionPowerPlants | AuctionFactory,
     power_plant_catalog: Mapping[int, PowerPlant],
     starting_resources: Sequence[Resource],
     refilling_pattern: Mapping[int, Mapping[Resource, int]],
@@ -66,6 +70,9 @@ def create_game_controller(  # pylint: disable=too-many-arguments, too-many-posi
     market: ResourceMarket = ResourceMarket(pool, starting_resources, refilling_pattern)
     boards: dict[PlayerColor, PlayerBoardFacade] = create_player_boards(
         players, market, pool, power_plant_catalog
+    )
+    auction_phase: InterfaceAuctionPowerPlants = (
+        auction if isinstance(auction, InterfaceAuctionPowerPlants) else auction(boards)
     )
     order = DeterminePlayerOrder(boards, towns)
     buying_resources = BuyingResources(boards)
@@ -82,7 +89,7 @@ def create_game_controller(  # pylint: disable=too-many-arguments, too-many-posi
     )
     return GameController(
         order=order,
-        auction=auction,
+        auction=auction_phase,
         buyingResources=buying_resources,
         buildingHouses=building_houses,
         bureaucracy=bureaucracy,
@@ -94,7 +101,7 @@ def create_game_adapter(  # pylint: disable=too-many-arguments, too-many-positio
     players: Sequence[PlayerColor],
     towns: InterfaceTownsPhases,
     power_plant_market: InterfacePowerPlantMarketPhases,
-    auction: InterfaceAuctionPowerPlants,
+    auction: InterfaceAuctionPowerPlants | AuctionFactory,
     power_plant_catalog: Mapping[int, PowerPlant],
     starting_resources: Sequence[Resource],
     refilling_pattern: Mapping[int, Mapping[Resource, int]],

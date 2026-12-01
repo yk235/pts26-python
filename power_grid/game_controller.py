@@ -3,7 +3,7 @@
 from __future__ import annotations
 from typing import Callable
 from power_grid.interfaces import InterfaceGameController
-from power_grid.phase_interfaces import (
+from power_grid.interfaces import (
     InterfaceAuctionPowerPlants,
     InterfaceBuildingHouses,
     InterfaceBureaucracy,
