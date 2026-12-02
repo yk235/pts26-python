@@ -65,38 +65,38 @@ class InterfaceConnections:
 
 
 class InterfaceGameController:  # pylint: disable=invalid-name
-    def selectPowerPlantToBid(
+    def select_power_plant_to_bid(
         self, player: PlayerColor, ppn: PowerPlantNumber, firstBid: int
     ) -> RequestError | None:
         assert False
 
-    def doNotWantPowerPlant(self, player: PlayerColor) -> RequestError | None:
+    def do_not_want_power_plant(self, player: PlayerColor) -> RequestError | None:
         assert False
 
-    def bidForCurrentPowerPlant(
+    def bid_for_current_power_plant(
         self, player: PlayerColor, bid: int
     ) -> RequestError | None:
         assert False
 
-    def doNotBidForCurrentPowerPlant(self, player: PlayerColor) -> RequestError | None:
+    def do_not_bid_for_current_power_plant(self, player: PlayerColor) -> RequestError | None:
         assert False
 
-    def removePowerPlant(
+    def remove_power_plant(
         self, player: PlayerColor, ppn: PowerPlantNumber, resources: list[Resource]
     ) -> RequestError | None:
         assert False
 
-    def buyResources(
+    def buy_resources(
         self, player: PlayerColor, resources: list[Resource]
     ) -> RequestError | None:
         assert False
 
-    def buyHouses(
+    def buy_houses(
         self, player: PlayerColor, townNames: list[str]
     ) -> RequestError | None:
         assert False
 
-    def usePowerPlants(
+    def use_power_plants(
         self,
         player: PlayerColor,
         ppns: list[PowerPlantNumber],
@@ -104,47 +104,47 @@ class InterfaceGameController:  # pylint: disable=invalid-name
     ) -> RequestError | None:
         assert False
 
-    def getState(self) -> str:
+    def get_state(self) -> str:
         assert False
 
 
 class PowerGridRulesGameInterface:  # pylint: disable=invalid-name
     """External game interface exposed by PowerGridGameAdapter."""
 
-    def selectPowerPlantToBid(
+    def select_power_plant_to_bid(
         self, playerId: int, powerPlantNumber: int, firstBid: int
     ) -> SerializedGameState | RequestError:
         assert False
 
-    def doNotWantPowerPlant(self, playerId: int) -> SerializedGameState | RequestError:
+    def do_not_want_power_plant(self, playerId: int) -> SerializedGameState | RequestError:
         assert False
 
-    def bidForCurrentPowerPlant(
+    def bid_for_current_power_plant(
         self, playerId: int, bid: int
     ) -> SerializedGameState | RequestError:
         assert False
 
-    def doNotBidForCurrentPowerPlant(
+    def do_not_bid_for_current_power_plant(
         self, playerId: int
     ) -> SerializedGameState | RequestError:
         assert False
 
-    def removePowerPlant(
+    def remove_power_plant(
         self, playerId: int, powerPlantNumber: int, removedResources: str
     ) -> SerializedGameState | RequestError:
         assert False
 
-    def buyResources(
+    def buy_resources(
         self, playerId: int, resources: str
     ) -> SerializedGameState | RequestError:
         assert False
 
-    def buyHouses(
+    def buy_houses(
         self, playerId: int, townNames: list[str]
     ) -> SerializedGameState | RequestError:
         assert False
 
-    def usePowerPlants(
+    def use_power_plants(
         self, playerId: int, powerPlantNumbers: list[int], resourcesToBurn: str
     ) -> SerializedGameState | RequestError:
         assert False
@@ -268,10 +268,10 @@ class InterfacePowerPlantMarketPhases:
 
 
 class InterfacePhase:
-    def startPhase(self, playerOrder: list[PlayerColor]) -> None:
+    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
         assert False
 
-    def getState(self) -> str:
+    def get_state(self) -> str:
         assert False
 
 
@@ -279,51 +279,51 @@ class InterfaceDeterminePlayerOrder:
     def reorder(self) -> list[PlayerColor]:
         assert False
 
-    def gameResult(self, poweredTowns: Mapping[PlayerColor, int]) -> list[PlayerColor]:
+    def game_result(self, poweredTowns: Mapping[PlayerColor, int]) -> list[PlayerColor]:
         assert False
 
 
 class InterfaceAuctionPowerPlants(InterfacePhase):
-    def selectPowerPlantToBid(
+    def select_power_plant_to_bid(
         self, player: PlayerColor, ppn: PowerPlantNumber, firstBid: int
     ) -> PhaseStatus | RequestError:
         assert False
 
-    def doNotWantPowerPlant(self, player: PlayerColor) -> PhaseStatus | RequestError:
+    def do_not_want_power_plant(self, player: PlayerColor) -> PhaseStatus | RequestError:
         assert False
 
-    def bidForCurrentPowerPlant(
+    def bid_for_current_power_plant(
         self, player: PlayerColor, bid: int
     ) -> PhaseStatus | RequestError:
         assert False
 
-    def doNotBidForCurrentPowerPlant(
+    def do_not_bid_for_current_power_plant(
         self, player: PlayerColor
     ) -> PhaseStatus | RequestError:
         assert False
 
-    def removePowerPlant(
+    def remove_power_plant(
         self, player: PlayerColor, ppn: PowerPlantNumber, resources: list[Resource]
     ) -> PhaseStatus | RequestError:
         assert False
 
 
 class InterfaceBuyingResources(InterfacePhase):
-    def buyResources(
+    def buy_resources(
         self, player: PlayerColor, resources: list[Resource]
     ) -> PhaseStatus | RequestError:
         assert False
 
 
 class InterfaceBuildingHouses(InterfacePhase):
-    def buyHouses(
+    def buy_houses(
         self, player: PlayerColor, townNames: list[str]
     ) -> PhaseStatus | RequestError:
         assert False
 
 
 class InterfaceBureaucracy(InterfacePhase):
-    def usePowerPlants(
+    def use_power_plants(
         self,
         player: PlayerColor,
         ppns: list[PowerPlantNumber],
@@ -331,17 +331,17 @@ class InterfaceBureaucracy(InterfacePhase):
     ) -> PhaseStatus | RequestError:
         assert False
 
-    def getPoweredTowns(self) -> dict[PlayerColor, int]:
+    def get_powered_towns(self) -> dict[PlayerColor, int]:
         assert False
 
 
 class InterfaceCheckAndBumpStep:
-    def getStep(self) -> int:
+    def get_step(self) -> int:
         assert False
 
-    def checkAndBumpToStep2(self) -> bool:
+    def check_and_bump_to_step2(self) -> bool:
         assert False
 
-    def checkAndBumpToStep3(self) -> bool:
+    def check_and_bump_to_step3(self) -> bool:
         assert False
 
