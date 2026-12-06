@@ -2,7 +2,6 @@ import json
 import unittest
 from collections.abc import Sequence
 
-from power_grid.helpers import resource_list_to_dict
 from power_grid.interfaces import InterfacePlayerPowerPlantsPlayerResources
 from power_grid.resource_pool import ResourcePool
 from power_grid.simple_types import PowerPlantNumber, Resource, RequestError
@@ -23,7 +22,7 @@ class PlayerPowerPlantsFake(InterfacePlayerPowerPlantsPlayerResources):
         self._power_plants = power_plants
 
     def remove_power_plant(self, ppn: PowerPlantNumber, new_resources: Sequence[Resource]) -> None | RequestError:
-        new_resources_dict: dict[Resource, int] = resource_list_to_dict(new_resources)
+        new_resources_dict: dict[Resource, int] = Resource.resource_list_to_dict(new_resources)
 
         if ppn.number not in self._power_plant_stats:
             return RequestError("Power plant with this number does not exist")
@@ -42,7 +41,7 @@ class PlayerPowerPlantsFake(InterfacePlayerPowerPlantsPlayerResources):
 
     def number_of_connectable_cities(self, resources: Sequence[Resource]) -> int:
         # in testing will only check if just one power plant can burn the resources
-        resources_dict: dict[Resource, int] = resource_list_to_dict(resources)
+        resources_dict: dict[Resource, int] = Resource.resource_list_to_dict(resources)
         power_plant: PowerPlantNumber
         for power_plant in self._power_plants:
             power_plant_stat: None | tuple[Resource, int, int] = self._power_plant_stats.get(power_plant.number)
@@ -54,7 +53,7 @@ class PlayerPowerPlantsFake(InterfacePlayerPowerPlantsPlayerResources):
         return 0
 
     def use_power_plant(self, ppns: list[PowerPlantNumber], resources_to_burn: Sequence[Resource]) -> int | RequestError:
-        resources_to_burn_dict: dict[Resource, int] = resource_list_to_dict(resources_to_burn)
+        resources_to_burn_dict: dict[Resource, int] = Resource.resource_list_to_dict(resources_to_burn)
         resources_that_should_burn: dict[Resource, int] = {
             Resource.COAL: 0,
             Resource.OIL: 0,
@@ -83,7 +82,7 @@ class PlayerPowerPlantsFake(InterfacePlayerPowerPlantsPlayerResources):
         return to_return
 
     def can_store_resources(self, resources: Sequence[Resource]) -> bool:
-        resources_dict: dict[Resource, int] = resource_list_to_dict(resources)
+        resources_dict: dict[Resource, int] = Resource.resource_list_to_dict(resources)
 
         storable_resources: dict[Resource, int] = {
             Resource.COAL: 0,
