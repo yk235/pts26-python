@@ -1,9 +1,10 @@
+from collections.abc import Iterable, Sequence
 import heapq
-from _collections_abc import Sequence
-from typing import Iterable
+
+from power_grid.interfaces import InterfaceConnections
 
 
-class Connections:
+class Connections(InterfaceConnections):
     # assuming every pair is included
     # 2**63 - unreachable value
     _distances: list[tuple[str, str, int]] # TODO: consider default value
@@ -63,6 +64,12 @@ class Connections:
 
         from_cities_copy: set[str] = set(from_cities)
         to_cities_copy: set[str] = set(to_cities)
+        # player doesn't have a network yet
+        if not from_cities_copy:
+            if not to_cities_copy:
+                return 0
+            else:
+                from_cities_copy.add(to_cities_copy.pop())
 
         while to_cities_copy:
             calculation: dict[str, int] = self._calculate_connecting_cost_dijkstra(from_cities_copy)

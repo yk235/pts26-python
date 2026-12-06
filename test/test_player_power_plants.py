@@ -1,13 +1,14 @@
 import unittest
 
+from power_grid.player_power_plants import PlayerPowerPlants
 from power_grid.player_resources import PlayerResources
+from power_grid.resource_pool import ResourcePool
 from power_grid.simple_types import (
-    Resource,
     PowerPlant,
     PowerPlantNumber,
-    RequestError
+    RequestError,
+    Resource,
 )
-from power_grid.player_power_plants import PlayerPowerPlants
 
 
 class TestPlayerPowerPlants(unittest.TestCase):
@@ -19,21 +20,20 @@ class TestPlayerPowerPlants(unittest.TestCase):
             PowerPlantNumber(5),
             [Resource.COAL],
             2,
-            3
+            3,
         )
 
         self.hybrid_plant: PowerPlant = PowerPlant(
             PowerPlantNumber(10),
             [Resource.COAL, Resource.OIL],
             2,
-            4
+            4,
         )
 
     def test_receive_power_plant(self) -> None:
         self.assertTrue(
             self.player.receive_power_plant(self.coal_plant)
         )
-
         self.assertEqual(len(self.player.power_plants), 1)
 
     def test_plant_limit(self) -> None:
@@ -42,18 +42,17 @@ class TestPlayerPowerPlants(unittest.TestCase):
         self.assertTrue(
             player.receive_power_plant(self.coal_plant)
         )
-
         self.assertFalse(
             player.receive_power_plant(self.hybrid_plant)
         )
 
     def test_best_power_plant(self) -> None:
+        self.assertEqual(self.player.best_power_plant(), PowerPlantNumber(0))
         self.player.receive_power_plant(self.coal_plant)
         self.player.receive_power_plant(self.hybrid_plant)
-
         self.assertEqual(
             self.player.best_power_plant(),
-            PowerPlantNumber(10)
+            PowerPlantNumber(10),
         )
 
     def test_remove_power_plant(self) -> None:
@@ -61,9 +60,8 @@ class TestPlayerPowerPlants(unittest.TestCase):
 
         result: RequestError | None = self.player.remove_power_plant(
             PowerPlantNumber(5),
-            {}
+            [],
         )
-
         self.assertIsNone(result)
         self.assertEqual(len(self.player.power_plants), 0)
 
@@ -72,9 +70,8 @@ class TestPlayerPowerPlants(unittest.TestCase):
 
         result: RequestError | None = self.player.remove_power_plant(
             PowerPlantNumber(5),
-            {Resource.COAL: 1}
+            [Resource.COAL],
         )
-
         self.assertIsInstance(result, RequestError)
         self.assertEqual(len(self.player.power_plants), 1)
 
@@ -82,15 +79,10 @@ class TestPlayerPowerPlants(unittest.TestCase):
         self.player.receive_power_plant(self.coal_plant)
 
         self.assertTrue(
-            self.player.can_store_resources(
-                {Resource.COAL: 4}
-            )
+            self.player.can_store_resources([Resource.COAL] * 4)
         )
-
         self.assertFalse(
-            self.player.can_store_resources(
-                {Resource.COAL: 5}
-            )
+            self.player.can_store_resources([Resource.COAL] * 5)
         )
 
     def test_number_of_connectable_cities(self) -> None:
@@ -98,10 +90,8 @@ class TestPlayerPowerPlants(unittest.TestCase):
         self.player.receive_power_plant(self.hybrid_plant)
 
         self.assertEqual(
-            self.player.number_of_connectable_cities(
-                {Resource.COAL: 2}
-            ),
-            4
+            self.player.number_of_connectable_cities([Resource.COAL] * 2),
+            4,
         )
 
     def test_use_power_plant(self) -> None:
@@ -109,9 +99,8 @@ class TestPlayerPowerPlants(unittest.TestCase):
 
         result: int | RequestError = self.player.use_power_plant(
             [PowerPlantNumber(5)],
-            {Resource.COAL: 2}
+            [Resource.COAL] * 2,
         )
-
         self.assertEqual(result, 3)
 
     def test_use_with_not_enough_resources(self) -> None:
@@ -119,42 +108,38 @@ class TestPlayerPowerPlants(unittest.TestCase):
 
         result: int | RequestError = self.player.use_power_plant(
             [PowerPlantNumber(5)],
-            {Resource.COAL: 1}
+            [Resource.COAL],
         )
-
         self.assertIsInstance(result, RequestError)
 
     def test_use_unknown_power_plant(self) -> None:
         result: int | RequestError = self.player.use_power_plant(
             [PowerPlantNumber(99)],
-            {}
+            [],
         )
-
         self.assertIsInstance(result, RequestError)
 
     def test_player_resources_integration(self) -> None:
         self.player.receive_power_plant(self.coal_plant)
 
-        resources: PlayerResources = PlayerResources(self.player)
+        pool: ResourcePool = ResourcePool()
+        resources: PlayerResources = PlayerResources(self.player, pool)
 
         self.assertIsNone(
-            resources.buy_resources({Resource.COAL: 4})
+            resources.buy_resources([Resource.COAL] * 4)
         )
-
         self.assertEqual(
             resources.number_of_connectable_cities(),
-            3
+            3,
         )
-
         self.assertEqual(
             resources.use_power_plant(
                 [PowerPlantNumber(5)],
-                {Resource.COAL: 2}
+                [Resource.COAL] * 2,
             ),
-            3
+            3,
         )
-
         self.assertIsInstance(
-            resources.buy_resources({Resource.COAL: 3}),
-            RequestError
+            resources.buy_resources([Resource.COAL] * 3),
+            RequestError,
         )

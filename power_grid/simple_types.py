@@ -1,13 +1,53 @@
-import string
+from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
-
+from collections.abc import Sequence
 
 class Resource(Enum):
     COAL = 1
     OIL = 2
     GARBAGE = 3
     URANIUM = 4
+
+    @staticmethod
+    def resource_list_to_dict(resource_list: Sequence[Resource]) -> dict[Resource, int]:
+        init_dict: dict[Resource, int] = {
+            Resource.COAL: 0,
+            Resource.OIL: 0,
+            Resource.GARBAGE: 0,
+            Resource.URANIUM: 0
+        }
+
+        resource: Resource
+        for resource in resource_list:
+            init_dict[resource] += 1
+
+        return init_dict
+
+    @staticmethod
+    def resource_dict_to_list(resource_dict: dict[Resource, int]) -> list[Resource]:
+        res = []
+        k: Resource
+        v: int
+        for k, v in resource_dict.items():
+            for i in range(v):
+                res.append(k)
+
+        return res
+
+    @staticmethod
+    def resource_to_string(resource: Resource | None) -> str:
+        match resource:
+            case Resource.COAL:
+                return "coal"
+            case Resource.OIL:
+                return "oil"
+            case Resource.GARBAGE:
+                return "garbage"
+            case Resource.URANIUM:
+                return "uranium"
+            case None:
+                return "none"
 
 class PlayerColor(Enum):
     RED = 1

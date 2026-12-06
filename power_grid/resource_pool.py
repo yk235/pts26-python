@@ -2,7 +2,6 @@ import json
 from typing import Sequence, Any
 from power_grid.interfaces import InterfaceResourcePoolResourceMarket
 from power_grid.simple_types import Resource
-from power_grid.helpers import resource_list_to_dict, resource_to_string
 
 
 class ResourcePool(InterfaceResourcePoolResourceMarket):
@@ -21,7 +20,7 @@ class ResourcePool(InterfaceResourcePoolResourceMarket):
                 Resource.URANIUM: 12,
             }
         else:
-            self._pool = resource_list_to_dict(pool)
+            self._pool = Resource.resource_list_to_dict(pool)
         self._storage_count = storage_count
         self._storage_resource = storage_resource
 
@@ -33,7 +32,7 @@ class ResourcePool(InterfaceResourcePoolResourceMarket):
 
     def get_from_storage_space(self, resources: Sequence[Resource]) -> None:
         res: list[Resource] = list(resources)
-        assert all({x == self._storage_resource for x in res})
+        assert all(x == self._storage_resource for x in res)
         self._storage_count -= len(res)
         assert self._storage_count >= 0
 
@@ -59,7 +58,7 @@ class ResourcePool(InterfaceResourcePoolResourceMarket):
             "oil": self._pool[Resource.OIL],
             "garbage": self._pool[Resource.GARBAGE],
             "uranium": self._pool[Resource.URANIUM],
-            "storage_space": {resource_to_string(self._storage_resource): self._storage_count}
+            "storage_space": {Resource.resource_to_string(self._storage_resource): self._storage_count}
         }
         return json.dumps(state)
 

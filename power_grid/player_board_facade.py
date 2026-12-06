@@ -1,12 +1,20 @@
+"""Facade combining a player's money, power plants and resources."""
 from __future__ import annotations
 
 import json
 from typing import Mapping
 
+from power_grid.interfaces import (
+    InterfaceResourceMarketPlayerBoard,
+    InterfaceResourcePoolResourceMarket,
+)
+from power_grid.interfaces import (
+    InterfacePlayerBoardAuction,
+    InterfacePlayerBoardPhases,
+)
 from power_grid.player_money import PlayerMoney
 from power_grid.player_power_plants import PlayerPowerPlants
 from power_grid.player_resources import PlayerResources
-from power_grid.resource_market import ResourceMarket
 from power_grid.simple_types import (
     PlayerColor,
     PowerPlant,
@@ -16,7 +24,7 @@ from power_grid.simple_types import (
 )
 
 
-class PlayerBoardFacade:
+class PlayerBoardFacade(InterfacePlayerBoardPhases, InterfacePlayerBoardAuction):
     """A facade combining a player's money, power plants and resources.
 
     ``power_plant_catalog`` supplies the PowerPlant data for each number.
@@ -24,26 +32,22 @@ class PlayerBoardFacade:
     invent plant statistics from a PowerPlantNumber.
     """
 
-    def __init__(
+    def __init__(  # pylint: disable=too-many-arguments, too-many-positional-arguments
         self,
         color: PlayerColor,
-        resource_market: ResourceMarket,
+        resource_market: InterfaceResourceMarketPlayerBoard,
+        resource_pool: InterfaceResourcePoolResourceMarket,
         power_plant_catalog: Mapping[int, PowerPlant],
         plant_limit: int = 3,
     ) -> None:
         self.color: PlayerColor = color
         self._money: PlayerMoney = PlayerMoney(color)
         self._power_plants: PlayerPowerPlants = PlayerPowerPlants(plant_limit)
-        self._resources: PlayerResources = PlayerResources(self._power_plants)
-        self._resource_market: ResourceMarket = resource_market
+        self._resources: PlayerResources = PlayerResources(
+            self._power_plants, resource_pool
+        )
+        self._resource_market: InterfaceResourceMarketPlayerBoard = resource_market
         self._power_plant_catalog: Mapping[int, PowerPlant] = power_plant_catalog
-
-    @staticmethod
-    def _to_counts(resources: list[Resource]) -> dict[Resource, int]:
-        counts: dict[Resource, int] = {resource: 0 for resource in Resource}
-        for resource in resources:
-            counts[resource] += 1
-        return counts
 
     def best_power_plant_number(self) -> PowerPlantNumber:
         return self._power_plants.best_power_plant()
@@ -59,6 +63,9 @@ class PlayerBoardFacade:
 
     def has_enough_money(self, amount: int) -> bool:
         return self._money.has_enough_money(amount)
+
+    def receive_money(self, number_of_towns: int) -> None:
+        self._money.receive_money(number_of_towns)
 
     def receive_power_plant(
         self,
@@ -88,7 +95,7 @@ class PlayerBoardFacade:
     ) -> RequestError | None:
         return self._resources.remove_power_plant(
             ppn,
-            self._to_counts(removed_resources),
+            removed_resources,
         )
 
     def buy_resources(self, resources: list[Resource]) -> RequestError | None:
@@ -98,9 +105,7 @@ class PlayerBoardFacade:
         if not self._money.has_enough_money(price):
             return RequestError("Not enough money")
 
-        result: RequestError | None = self._resources.buy_resources(
-            self._to_counts(resources)
-        )
+        result: RequestError | None = self._resources.buy_resources(resources)
         if result is not None:
             return result
 
@@ -113,17 +118,14 @@ class PlayerBoardFacade:
     def buy_power_plants(
         self,
         ppns: list[PowerPlantNumber],
-        resources_to_burn: list[Resource],
     ) -> RequestError | None:
         """Register plants already won in the auction.
 
         The auction phase is responsible for collecting the bids (use
         ``spend_money`` for that). If a plant puts the player above the plant
         limit, it is still received and the caller must remove an old plant.
-        ``resources_to_burn`` is reserved for the removal operation; it is
-        validated here only as a resource sequence.
+        ``resources_to_burn`` is reserved for the removal operation.
         """
-        del resources_to_burn  # Resource movement is handled by remove_power_plant.
         plants: list[PowerPlant] = []
         for ppn in ppns:
             plant: PowerPlant | None = self._power_plant_catalog.get(ppn.number)
@@ -132,7 +134,8 @@ class PlayerBoardFacade:
             plants.append(plant)
 
         for plant in plants:
-            self._power_plants.receive_power_plant(plant)
+            if plant is not None:
+                self._power_plants.receive_power_plant(plant)
         return None
 
     def use_power_plants(
@@ -145,7 +148,7 @@ class PlayerBoardFacade:
             return RequestError("Player color does not match this player board")
         return self._resources.use_power_plant(
             ppns,
-            self._to_counts(resources_to_burn),
+            resources_to_burn,
         )
 
     def state(self) -> str:
@@ -153,7 +156,9 @@ class PlayerBoardFacade:
         power_plants: list[dict[str, object]] = [
             {
                 "number": plant.number.number,
-                "acceptedResources": [resource.name for resource in plant.acceptedResources],
+                "acceptedResources": [
+                    resource.name for resource in plant.acceptedResources
+                ],
                 "resourceAmount": plant.resourceAmount,
                 "numberOfCities": plant.numberOfCities,
             }
