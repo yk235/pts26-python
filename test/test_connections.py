@@ -47,7 +47,7 @@ class TestConnections(unittest.TestCase):
         self.assertEqual(self.connection_manager.calculate_connecting_cost(["a"], []), 0)
 
         # unknown yet
-        self.assertEqual(self.connection_manager.calculate_connecting_cost([], ["a"]), Connections.UNAFFORDABLE)
+        self.assertEqual(self.connection_manager.calculate_connecting_cost([], ["a"]), 0)
 
         self.assertEqual(self.connection_manager.calculate_connecting_cost(["1"], []), Connections.UNAFFORDABLE)
         self.assertEqual(self.connection_manager.calculate_connecting_cost([], ["1"]), Connections.UNAFFORDABLE)

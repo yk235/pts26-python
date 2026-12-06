@@ -64,6 +64,12 @@ class Connections(InterfaceConnections):
 
         from_cities_copy: set[str] = set(from_cities)
         to_cities_copy: set[str] = set(to_cities)
+        # player doesn't have a network yet
+        if not from_cities_copy:
+            if not to_cities_copy:
+                return 0
+            else:
+                from_cities_copy.add(to_cities_copy.pop())
 
         while to_cities_copy:
             calculation: dict[str, int] = self._calculate_connecting_cost_dijkstra(from_cities_copy)
