@@ -32,7 +32,7 @@ class ResourcePool(InterfaceResourcePoolResourceMarket):
 
     def get_from_storage_space(self, resources: Sequence[Resource]) -> None:
         res: list[Resource] = list(resources)
-        assert all({x == self._storage_resource for x in res})
+        assert all(x == self._storage_resource for x in res)
         self._storage_count -= len(res)
         assert self._storage_count >= 0
 
