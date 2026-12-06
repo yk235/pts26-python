@@ -37,18 +37,18 @@ class GameController(InterfaceGameController):
         self,
         order: InterfaceDeterminePlayerOrder,
         auction: InterfaceAuctionPowerPlants,
-        buyingResources: InterfaceBuyingResources,
-        buildingHouses: InterfaceBuildingHouses,
+        buying_resources: InterfaceBuyingResources,
+        building_houses: InterfaceBuildingHouses,
         bureaucracy: InterfaceBureaucracy,
-        stepChecker: InterfaceCheckAndBumpStep,
+        step_checker: InterfaceCheckAndBumpStep,
     ) -> None:
         self._isFirstTurn = True
         self._order = order
         self._auction = auction
-        self._buyingResources = buyingResources
-        self._buildingHouses = buildingHouses
+        self._buyingResources = buying_resources
+        self._buildingHouses = building_houses
         self._bureaucracy = bureaucracy
-        self._stepChecker = stepChecker
+        self._stepChecker = step_checker
 
         # Ordering players for the first time with game phase initialization
         self._playerOrder = self._order.reorder()
@@ -97,11 +97,11 @@ class GameController(InterfaceGameController):
         return None
 
     def select_power_plant_to_bid(
-        self, player: PlayerColor, ppn: PowerPlantNumber, firstBid: int
+        self, player: PlayerColor, ppn: PowerPlantNumber, first_bid: int
     ) -> RequestError | None:
         return self._handle(
             GamePhase.AuctionPowerPlants,
-            lambda: self._auction.select_power_plant_to_bid(player, ppn, firstBid),
+            lambda: self._auction.select_power_plant_to_bid(player, ppn, first_bid),
         )
 
     def do_not_want_power_plant(self, player: PlayerColor) -> RequestError | None:
@@ -143,22 +143,22 @@ class GameController(InterfaceGameController):
         )
 
     def buy_houses(
-        self, player: PlayerColor, townNames: list[str]
+        self, player: PlayerColor, town_names: list[str]
     ) -> RequestError | None:
         return self._handle(
             GamePhase.BuyHouses,
-            lambda: self._buildingHouses.buy_houses(player, townNames),
+            lambda: self._buildingHouses.buy_houses(player, town_names),
         )
 
     def use_power_plants(
         self,
         player: PlayerColor,
         ppns: list[PowerPlantNumber],
-        resourcesToBurn: list[Resource],
+        resources_to_burn: list[Resource],
     ) -> RequestError | None:
         return self._handle(
             GamePhase.Bureaucracy,
-            lambda: self._bureaucracy.use_power_plants(player, ppns, resourcesToBurn),
+            lambda: self._bureaucracy.use_power_plants(player, ppns, resources_to_burn),
         )
 
     def get_state(self) -> str:

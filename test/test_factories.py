@@ -78,11 +78,11 @@ class StubPowerPlantMarket(InterfacePowerPlantMarketPhases):
 class StubAuction(InterfaceAuctionPowerPlants):
     """Ends auction immediately once the test grants plants via boards."""
 
-    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
+    def start_phase(self, player_order: list[PlayerColor]) -> None:
         pass
 
     def select_power_plant_to_bid(
-        self, player: PlayerColor, ppn: PowerPlantNumber, firstBid: int
+        self, player: PlayerColor, ppn: PowerPlantNumber, first_bid: int
     ) -> PhaseStatus | RequestError:
         return PhaseStatus.PhaseEnds
 

@@ -53,11 +53,11 @@ class DeterminePlayerOrder(InterfaceDeterminePlayerOrder):
         return sorted(self._players, key=lambda p: (
             -self._towns.get_number_of_houses(p), -self._best_power_plant(p)))
 
-    def game_result(self, poweredTowns: Mapping[PlayerColor, int]) -> list[PlayerColor]:
+    def game_result(self, powered_towns: Mapping[PlayerColor, int]) -> list[PlayerColor]:
         """Players ordered from the winner: most powered towns in the last
         turn, then most money, then most houses."""
         return sorted(self._players, key=lambda p: (
-            -poweredTowns.get(p, 0),
+            -powered_towns.get(p, 0),
             -self._players[p].outstanding_money(),
             -self._towns.get_number_of_houses(p)))
 
@@ -76,10 +76,10 @@ class _SequentialPhase(InterfacePhase):
         self._current = 0
         self._name = name
 
-    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
+    def start_phase(self, player_order: list[PlayerColor]) -> None:
         """playerOrder is the normal order, players act in reverse order."""
-        _check_players(self._players, playerOrder)
-        self._order = list(reversed(playerOrder))
+        _check_players(self._players, player_order)
+        self._order = list(reversed(player_order))
         self._current = 0
 
     def _check_turn(self, player: PlayerColor) -> RequestError | None:
@@ -134,15 +134,15 @@ class BuildingHouses(_SequentialPhase, InterfaceBuildingHouses):
         self._towns = towns
 
     def buy_houses(self, player: PlayerColor,
-                  townNames: list[str]) -> PhaseStatus | RequestError:
+                   town_names: list[str]) -> PhaseStatus | RequestError:
         """Build houses in all given towns. Empty list means passing."""
         error = self._check_turn(player)
         if error is not None:
             return error
-        if townNames:
+        if town_names:
             board = self._players[player]
             price = self._towns.buy_houses(
-                player, townNames, board.outstanding_money())
+                player, town_names, board.outstanding_money())
             if isinstance(price, RequestError):
                 return price
             board.spend_money(price)
@@ -177,24 +177,24 @@ class Bureaucracy(InterfaceBureaucracy):  # pylint: disable=too-many-arguments,t
         self._waiting = []
         self._powered = {}
 
-    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
-        _check_players(self._players, playerOrder)
-        self._waiting = list(playerOrder)
+    def start_phase(self, player_order: list[PlayerColor]) -> None:
+        _check_players(self._players, player_order)
+        self._waiting = list(player_order)
         self._powered = {}
 
     def use_power_plants(self, player: PlayerColor, ppns: list[PowerPlantNumber],
-                       resourcesToBurn: list[Resource]) -> PhaseStatus | RequestError:
+                         resources_to_burn: list[Resource]) -> PhaseStatus | RequestError:
         """Empty ppns means the player powers nothing (still gets paid for 0)."""
         if player not in self._waiting:
             return RequestError(f"{player.name} can not use power plants now")
         board = self._players[player]
         supplied = 0
         if ppns:
-            result = board.use_power_plants(player, ppns, resourcesToBurn)
+            result = board.use_power_plants(player, ppns, resources_to_burn)
             if isinstance(result, RequestError):
                 return result
             supplied = result
-        elif resourcesToBurn:
+        elif resources_to_burn:
             return RequestError("No power plant selected")
         powered = min(supplied, self._towns.get_number_of_houses(player))
         board.receive_money(min(powered, 20))

@@ -23,9 +23,9 @@ class FakeGameController(InterfaceGameController):
         self.state: str = '{"ok": true}'
 
     def select_power_plant_to_bid(
-        self, player: PlayerColor, ppn: PowerPlantNumber, firstBid: int
+        self, player: PlayerColor, ppn: PowerPlantNumber, first_bid: int
     ) -> RequestError | None:
-        self.calls.append(("select", player, ppn, firstBid))
+        self.calls.append(("select", player, ppn, first_bid))
         return self.error
 
     def do_not_want_power_plant(self, player: PlayerColor) -> RequestError | None:
@@ -55,18 +55,18 @@ class FakeGameController(InterfaceGameController):
         return self.error
 
     def buy_houses(
-        self, player: PlayerColor, townNames: list[str]
+        self, player: PlayerColor, town_names: list[str]
     ) -> RequestError | None:
-        self.calls.append(("buy_houses", player, townNames))
+        self.calls.append(("buy_houses", player, town_names))
         return self.error
 
     def use_power_plants(
         self,
         player: PlayerColor,
         ppns: list[PowerPlantNumber],
-        resourcesToBurn: list[Resource],
+        resources_to_burn: list[Resource],
     ) -> RequestError | None:
-        self.calls.append(("use_plants", player, ppns, resourcesToBurn))
+        self.calls.append(("use_plants", player, ppns, resources_to_burn))
         return self.error
 
     def get_state(self) -> str:

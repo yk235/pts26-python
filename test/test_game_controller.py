@@ -35,9 +35,9 @@ class FakeOrder(InterfaceDeterminePlayerOrder):
         self.reorder_calls += 1
         return list(self.orders[idx])
 
-    def game_result(self, poweredTowns: Mapping[PlayerColor, int]) -> list[PlayerColor]:
-        self.last_powered = dict(poweredTowns)
-        return sorted(poweredTowns.keys(), key=lambda p: -poweredTowns[p])
+    def game_result(self, powered_towns: Mapping[PlayerColor, int]) -> list[PlayerColor]:
+        self.last_powered = dict(powered_towns)
+        return sorted(powered_towns.keys(), key=lambda p: -powered_towns[p])
 
 
 class FakeAuction(InterfaceAuctionPowerPlants):
@@ -46,13 +46,13 @@ class FakeAuction(InterfaceAuctionPowerPlants):
         self.next_status: PhaseStatus | RequestError = PhaseStatus.PhaseContinues
         self.calls: list[str] = []
 
-    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
-        self.started_with.append(list(playerOrder))
+    def start_phase(self, player_order: list[PlayerColor]) -> None:
+        self.started_with.append(list(player_order))
 
     def select_power_plant_to_bid(
-        self, player: PlayerColor, ppn: PowerPlantNumber, firstBid: int
+        self, player: PlayerColor, ppn: PowerPlantNumber, first_bid: int
     ) -> PhaseStatus | RequestError:
-        self.calls.append(f"select:{player.name}:{ppn.number}:{firstBid}")
+        self.calls.append(f"select:{player.name}:{ppn.number}:{first_bid}")
         return self.next_status
 
     def do_not_want_power_plant(self, player: PlayerColor) -> PhaseStatus | RequestError:
@@ -86,8 +86,8 @@ class FakeBuyingResources(InterfaceBuyingResources):
         self.started_with: list[list[PlayerColor]] = []
         self.next_status: PhaseStatus | RequestError = PhaseStatus.PhaseContinues
 
-    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
-        self.started_with.append(list(playerOrder))
+    def start_phase(self, player_order: list[PlayerColor]) -> None:
+        self.started_with.append(list(player_order))
 
     def buy_resources(
         self, player: PlayerColor, resources: list[Resource]
@@ -103,11 +103,11 @@ class FakeBuildingHouses(InterfaceBuildingHouses):
         self.started_with: list[list[PlayerColor]] = []
         self.next_status: PhaseStatus | RequestError = PhaseStatus.PhaseContinues
 
-    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
-        self.started_with.append(list(playerOrder))
+    def start_phase(self, player_order: list[PlayerColor]) -> None:
+        self.started_with.append(list(player_order))
 
     def buy_houses(
-        self, player: PlayerColor, townNames: list[str]
+        self, player: PlayerColor, town_names: list[str]
     ) -> PhaseStatus | RequestError:
         return self.next_status
 
@@ -121,14 +121,14 @@ class FakeBureaucracy(InterfaceBureaucracy):
         self.next_status: PhaseStatus | RequestError = PhaseStatus.PhaseContinues
         self.powered: dict[PlayerColor, int] = {RED: 2, BLUE: 5}
 
-    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
-        self.started_with.append(list(playerOrder))
+    def start_phase(self, player_order: list[PlayerColor]) -> None:
+        self.started_with.append(list(player_order))
 
     def use_power_plants(
         self,
         player: PlayerColor,
         ppns: list[PowerPlantNumber],
-        resourcesToBurn: list[Resource],
+        resources_to_burn: list[Resource],
     ) -> PhaseStatus | RequestError:
         return self.next_status
 

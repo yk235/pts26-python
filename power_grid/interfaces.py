@@ -66,7 +66,7 @@ class InterfaceConnections:
 
 class InterfaceGameController:  # pylint: disable=invalid-name
     def select_power_plant_to_bid(
-        self, player: PlayerColor, ppn: PowerPlantNumber, firstBid: int
+        self, player: PlayerColor, ppn: PowerPlantNumber, first_bid: int
     ) -> RequestError | None:
         assert False
 
@@ -92,7 +92,7 @@ class InterfaceGameController:  # pylint: disable=invalid-name
         assert False
 
     def buy_houses(
-        self, player: PlayerColor, townNames: list[str]
+        self, player: PlayerColor, town_names: list[str]
     ) -> RequestError | None:
         assert False
 
@@ -100,7 +100,7 @@ class InterfaceGameController:  # pylint: disable=invalid-name
         self,
         player: PlayerColor,
         ppns: list[PowerPlantNumber],
-        resourcesToBurn: list[Resource],
+        resources_to_burn: list[Resource],
     ) -> RequestError | None:
         assert False
 
@@ -112,40 +112,40 @@ class PowerGridRulesGameInterface:  # pylint: disable=invalid-name
     """External game interface exposed by PowerGridGameAdapter."""
 
     def select_power_plant_to_bid(
-        self, playerId: int, powerPlantNumber: int, firstBid: int
+        self, player_id: int, power_plant_number: int, first_bid: int
     ) -> SerializedGameState | RequestError:
         assert False
 
-    def do_not_want_power_plant(self, playerId: int) -> SerializedGameState | RequestError:
+    def do_not_want_power_plant(self, player_id: int) -> SerializedGameState | RequestError:
         assert False
 
     def bid_for_current_power_plant(
-        self, playerId: int, bid: int
+        self, player_id: int, bid: int
     ) -> SerializedGameState | RequestError:
         assert False
 
     def do_not_bid_for_current_power_plant(
-        self, playerId: int
+        self, player_id: int
     ) -> SerializedGameState | RequestError:
         assert False
 
     def remove_power_plant(
-        self, playerId: int, powerPlantNumber: int, removedResources: str
+        self, player_id: int, power_plant_number: int, removed_resources: str
     ) -> SerializedGameState | RequestError:
         assert False
 
     def buy_resources(
-        self, playerId: int, resources: str
+        self, player_id: int, resources: str
     ) -> SerializedGameState | RequestError:
         assert False
 
     def buy_houses(
-        self, playerId: int, townNames: list[str]
+        self, player_id: int, town_names: list[str]
     ) -> SerializedGameState | RequestError:
         assert False
 
     def use_power_plants(
-        self, playerId: int, powerPlantNumbers: list[int], resourcesToBurn: str
+        self, player_id: int, power_plant_numbers: list[int], resources_to_burn: str
     ) -> SerializedGameState | RequestError:
         assert False
 
@@ -268,7 +268,7 @@ class InterfacePowerPlantMarketPhases:
 
 
 class InterfacePhase:
-    def start_phase(self, playerOrder: list[PlayerColor]) -> None:
+    def start_phase(self, player_order: list[PlayerColor]) -> None:
         assert False
 
     def get_state(self) -> str:
@@ -279,13 +279,13 @@ class InterfaceDeterminePlayerOrder:
     def reorder(self) -> list[PlayerColor]:
         assert False
 
-    def game_result(self, poweredTowns: Mapping[PlayerColor, int]) -> list[PlayerColor]:
+    def game_result(self, powered_towns: Mapping[PlayerColor, int]) -> list[PlayerColor]:
         assert False
 
 
 class InterfaceAuctionPowerPlants(InterfacePhase):
     def select_power_plant_to_bid(
-        self, player: PlayerColor, ppn: PowerPlantNumber, firstBid: int
+        self, player: PlayerColor, ppn: PowerPlantNumber, first_bid: int
     ) -> PhaseStatus | RequestError:
         assert False
 
@@ -317,7 +317,7 @@ class InterfaceBuyingResources(InterfacePhase):
 
 class InterfaceBuildingHouses(InterfacePhase):
     def buy_houses(
-        self, player: PlayerColor, townNames: list[str]
+        self, player: PlayerColor, town_names: list[str]
     ) -> PhaseStatus | RequestError:
         assert False
 
@@ -327,7 +327,7 @@ class InterfaceBureaucracy(InterfacePhase):
         self,
         player: PlayerColor,
         ppns: list[PowerPlantNumber],
-        resourcesToBurn: list[Resource],
+        resources_to_burn: list[Resource],
     ) -> PhaseStatus | RequestError:
         assert False
 

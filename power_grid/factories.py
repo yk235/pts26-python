@@ -90,10 +90,10 @@ def create_game_controller(  # pylint: disable=too-many-arguments, too-many-posi
     return GameController(
         order=order,
         auction=auction_phase,
-        buyingResources=buying_resources,
-        buildingHouses=building_houses,
+        buying_resources=buying_resources,
+        building_houses=building_houses,
         bureaucracy=bureaucracy,
-        stepChecker=step_checker,
+        step_checker=step_checker,
     )
 
 
