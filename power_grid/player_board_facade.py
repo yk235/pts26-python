@@ -136,7 +136,8 @@ class PlayerBoardFacade(InterfacePlayerBoardPhases, InterfacePlayerBoardAuction)
             plants.append(plant)
 
         for plant in plants:
-            self._power_plants.receive_power_plant(plant)
+            if plant is not None:
+                self._power_plants.receive_power_plant(plant)
         return None
 
     def use_power_plants(

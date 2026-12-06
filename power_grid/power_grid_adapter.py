@@ -96,25 +96,27 @@ class PowerGridGameAdapter(PowerGridRulesGameInterface):
         self, playerId: int, powerPlantNumber: int, removedResources: str
     ) -> SerializedGameState | RequestError:
         resources = self._to_resources(removedResources)
-        if isinstance(resources, RequestError):
-            return resources
-        return self._execute(
-            playerId,
-            lambda p: self._controller.remove_power_plant(
-                p, PowerPlantNumber(powerPlantNumber), resources
-            ),
-        )
+        if not isinstance(resources, RequestError):
+            resources_non_union: list[Resource] = resources
+            return self._execute(
+                playerId,
+                lambda p: self._controller.remove_power_plant(
+                    p, PowerPlantNumber(powerPlantNumber), resources_non_union
+                ),
+            )
+        return resources
 
     def buy_resources(
         self, playerId: int, resources: str
     ) -> SerializedGameState | RequestError:
         parsed = self._to_resources(resources)
-        if isinstance(parsed, RequestError):
-            return parsed
-        return self._execute(
-            playerId,
-            lambda p: self._controller.buy_resources(p, parsed),
-        )
+        if not isinstance(parsed, RequestError):
+            parsed_non_union: list[Resource] = parsed
+            return self._execute(
+                playerId,
+                lambda p: self._controller.buy_resources(p, parsed_non_union),
+            )
+        return parsed
 
     def buy_houses(
         self, playerId: int, townNames: list[str]
@@ -131,7 +133,8 @@ class PowerGridGameAdapter(PowerGridRulesGameInterface):
         if isinstance(resources, RequestError):
             return resources
         ppns = [PowerPlantNumber(n) for n in powerPlantNumbers]
+        resources_non_union: list[Resource] = resources
         return self._execute(
             playerId,
-            lambda p: self._controller.use_power_plants(p, ppns, resources),
+            lambda p: self._controller.use_power_plants(p, ppns, resources_non_union),
         )
