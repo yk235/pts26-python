@@ -136,10 +136,10 @@ class TestPlayerBoardFacade(unittest.TestCase):
 
     def test_buy_power_plants_and_state_json(self) -> None:
         self.assertIsInstance(
-            self.facade.buy_power_plants([PowerPlantNumber(99)], []),
+            self.facade.buy_power_plants([PowerPlantNumber(99)]),
             RequestError,
         )
-        self.assertIsNone(self.facade.buy_power_plants([PowerPlantNumber(5)], []))
+        self.assertIsNone(self.facade.buy_power_plants([PowerPlantNumber(5)]))
         state = json.loads(self.facade.state())
         self.assertEqual(state["player"], "RED")
         self.assertEqual(state["money"], 50)

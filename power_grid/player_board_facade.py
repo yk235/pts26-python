@@ -118,7 +118,6 @@ class PlayerBoardFacade(InterfacePlayerBoardPhases, InterfacePlayerBoardAuction)
     def buy_power_plants(
         self,
         ppns: list[PowerPlantNumber],
-        resources_to_burn: list[Resource],
     ) -> RequestError | None:
         """Register plants already won in the auction.
 
@@ -127,7 +126,6 @@ class PlayerBoardFacade(InterfacePlayerBoardPhases, InterfacePlayerBoardAuction)
         limit, it is still received and the caller must remove an old plant.
         ``resources_to_burn`` is reserved for the removal operation.
         """
-        del resources_to_burn
         plants: list[PowerPlant] = []
         for ppn in ppns:
             plant: PowerPlant | None = self._power_plant_catalog.get(ppn.number)
